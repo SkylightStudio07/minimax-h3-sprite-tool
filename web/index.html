@@ -47,7 +47,7 @@
         <label for="spriteMotionNotes">어떻게 움직일까요? <small>선택</small></label>
         <textarea id="spriteMotionNotes" maxlength="1200" rows="2" placeholder="예: 가방은 계속 들고, 권총을 왼쪽으로 두 발 쏘고 다시 조준"></textarea>
         <label class="option"><input id="spriteAnalyzeAuto" type="checkbox" checked>AI가 내 캐릭터에 맞춰 동작 설계</label>
-        <p class="notice">이미지와 설명이 Gemini로 전송돼요. 끄면 기본 동작으로 만들어요.</p>
+        <p class="notice">이미지와 설명을 AI 분석에 보내요. 끄면 기본 동작으로 만들어요.</p>
       </div>
 
       <h2 class="simple-step"><span>3</span>결과물 종류</h2>
@@ -110,11 +110,11 @@
 
         <h3>품질</h3>
         <label for="samplingMode">만드는 방식</label><select id="samplingMode"><option value="turbo-v4" selected>빠르게 · 추천</option><option value="quality">꼼꼼하게 · 약 2배 오래 걸려요</option><option value="turbo">미리보기 · 움직임만 빠르게 확인</option></select><p class="notice">없던 소품이 생기거나 동작이 너무 크면 ‘꼼꼼하게’로 비교해 보세요.</p>
-        <label for="workflowId">생성 엔진</label><select id="workflowId"><option value="standard">기본</option><option value="fasth3-sprite" disabled>걷기·달리기 전용 · 준비 중</option></select><p id="workflowNote" class="notice"></p>
+        <div id="workflowRow" hidden><label for="workflowId">걷기·달리기 전용 방식</label><select id="workflowId"><option value="standard">기본</option><option value="fasth3-sprite" disabled>걷기·달리기 전용 · 준비 중</option></select><p id="workflowNote" class="notice"></p></div>
 
         <h3>배경</h3>
         <label class="option"><input id="removeBackground" type="checkbox" checked>배경이 투명한 시트도 만들기</label>
-        <label for="backgroundRemoval">배경 지우는 방법</label><select id="backgroundRemoval"><option value="ai" selected>AI · 추천</option><option value="ai-smooth">AI · 윤곽 다듬기 (실험적, 더 느림)</option><option value="ai-soft">AI · 폭발과 연기까지 부드럽게 남기기</option><option value="ai-sparks">AI · 작은 금빛 불꽃도 남기기</option><option value="green">초록 배경 · 몸체 선명, 폭발과 연기 유지</option><option value="flat">단색 배경 · 색으로 지우기 (빠름)</option></select><p id="spriteBackgroundNote" class="notice">프레임마다 배경을 지워요. 머리카락과 반투명한 부분은 결과를 확인하세요.</p><div id="flatBackgroundControls" hidden><label for="backgroundTolerance">색 지우는 강도</label><input id="backgroundTolerance" type="number" min="4" max="64" step="1" value="24"></div>
+        <label for="backgroundRemoval">배경 지우는 방법</label><select id="backgroundRemoval"><option value="ai" selected>자동 · 추천</option><option value="ai-soft">이펙트 남기기 · 폭발과 연기까지 부드럽게</option><option value="flat">단색 배경 · 색으로 지우기 (빠름)</option><optgroup label="세부 옵션"><option value="ai-sparks">작은 금빛 불꽃도 남기기</option><option value="green">초록 배경 · 몸체 선명, 폭발과 연기 유지</option><option value="ai-smooth">윤곽 다듬기 · 실험, 더 느림</option></optgroup></select><p id="spriteBackgroundNote" class="notice">프레임마다 배경을 지워요. 머리카락과 반투명한 부분은 결과를 확인하세요.</p><div id="flatBackgroundControls" hidden><label for="backgroundTolerance">색 지우는 강도</label><input id="backgroundTolerance" type="number" min="4" max="64" step="1" value="24"></div>
 
         <h3>AI가 쓴 설명 확인</h3>
         <section class="sprite-ai" aria-labelledby="spriteAnalysisTitle">
@@ -142,23 +142,43 @@
         </section>
 
         <h3>동작 설명 직접 쓰기</h3>
-        <label for="prompt">동작 설명 · 영어 권장</label>
+        <label for="prompt">영어로 쓴 동작 설명</label>
         <textarea id="prompt" maxlength="4000">restrained living idle motion carried by small relaxed movements of the wrists, elbows and head, hair tips and clothing hems follow with a slight delay, any held equipment sways gently with the hands, the torso stays calm, both feet remain planted at their original screen coordinates</textarea>
         <p class="notice">직접 고치면 AI 설계 없이 이 문장 그대로 만들어요.</p>
         <button id="resetPrompt" type="button">기본 설명으로 되돌리기</button>
-        <label for="settingCollection">저장된 세팅</label>
-        <select id="settingCollection"><option value="" selected>사용 안 함</option><option value="aim_idle">조준 대기 · 사람</option><option value="walk_video">걷기 · 테스트 세팅</option><option value="run_video">달리기 · 테스트 세팅</option></select>
-        <button id="applySetting" type="button">세팅 불러오기</button>
 
+        <section id="motionPresets" class="motion-presets" aria-labelledby="motionPresetsTitle">
+          <h3>동작 프롬프트셋 · 실험</h3>
+          <label id="motionPresetsTitle" for="motionPresetSelect">프리셋 고르기</label>
+          <select id="motionPresetSelect" disabled><option value="">불러오는 중…</option></select>
+          <div id="motionPresetDetail" hidden>
+            <p id="motionPresetSummary" class="notice"></p>
+            <div id="motionPresetWeaponFields" hidden>
+              <label for="motionPresetWeaponClass">원화에 들고 있는 장비</label>
+              <select id="motionPresetWeaponClass"><option value="unknown">골라 주세요</option><option value="gun">총</option><option value="blade">칼 · 검 · 쿠나이</option><option value="none-or-reference-emitter">맨손 · 기존 스킬 발원점</option><option value="other">그 외 장비</option></select>
+              <label for="motionPresetWeapon">장비 이름 <small>선택</small></label>
+              <input id="motionPresetWeapon" maxlength="100" placeholder="예: long-barreled revolver">
+            </div>
+            <div id="motionPresetColorField" hidden><label for="motionPresetColor">스킬 빛 색상 <small>영어</small></label><input id="motionPresetColor" maxlength="60" value="pale cyan"></div>
+            <p id="motionPresetSettings" class="notice"></p>
+            <details><summary>적용할 설명 보기 · 영어</summary><textarea id="motionPresetPreview" rows="7" readonly aria-label="프리셋 동작 설명 미리보기"></textarea></details>
+            <p class="notice">생성 결과는 캐릭터마다 달라요. 아래 설명은 아직 생성 검증 전인 초안입니다.</p>
+            <button id="motionPresetApply" type="button" disabled>설명·동작 설정 적용</button>
+          </div>
+          <p id="motionPresetStatus" class="notice" role="status" aria-live="polite"></p>
+        </section>
         <details class="simple-expert"><summary>전문가 옵션</summary>
-          <label class="option"><input id="negativeEnabled" type="checkbox"> CFG 네거티브 사용</label><p class="notice">느려지고 메모리를 더 씁니다. 같은 Seed로 켜고 끈 결과를 비교하세요.</p>
+          <label for="settingCollection">테스트 세팅</label>
+          <select id="settingCollection"><option value="" selected>사용 안 함</option><option value="aim_idle">조준 대기 · 사람</option><option value="walk_video">걷기 · 테스트 세팅</option><option value="run_video">달리기 · 테스트 세팅</option></select>
+          <button id="applySetting" type="button">세팅 불러오기</button>
+          <label class="option"><input id="negativeEnabled" type="checkbox"> 피할 내용 지정하기 (네거티브)</label><p class="notice">느려지고 메모리를 더 씁니다. 같은 번호로 켜고 끈 결과를 비교하세요.</p>
           <label for="negativePrompt">억제할 내용</label><textarea id="negativePrompt" maxlength="2000">scenery, textured background, changing background</textarea>
-          <label for="cfgScale">CFG 강도</label><input id="cfgScale" type="number" min="1.1" max="2" step="0.1" value="1.5">
-          <label for="seed">Seed · 비우면 무작위</label><input id="seed" type="number" min="0" placeholder="무작위">
+          <label for="cfgScale">설명을 따르는 정도</label><input id="cfgScale" type="number" min="1.1" max="2" step="0.1" value="1.5">
+          <label for="seed">같은 결과 다시 만들기 번호 · 비우면 무작위</label><input id="seed" type="number" min="0" placeholder="무작위">
         </details>
       </details>
       <button id="generate" disabled>3초 대기 만들기</button>
-      <p id="message" class="notice">모델 준비 상태를 확인하고 있습니다.</p>
+      <p id="message" class="notice">준비 상태를 확인하고 있습니다.</p>
       <div id="result" class="result">
         <a id="chooseLoop" href="#" target="_top" style="display:block;margin-bottom:16px">반복 구간 고르기 → 시작·끝 지정하고 시트 받기</a><h3>생성 영상</h3><video id="video" controls loop muted playsinline></video><button type="button" id="videoFullscreen">영상 전체화면</button>
         <p id="loopReport" class="notice"></p>
@@ -246,9 +266,9 @@ function reportInvalid(id){const field=$(id);if(field.checkValidity())return fal
 function workflowReady(){return $('workflowId').value==='standard'||workflowStates.some(w=>w.id===$('workflowId').value&&w.ready)}
 function workflowControls(){const fast=$('workflowId').value==='fasth3-sprite';$('samplingMode').hidden=fast;document.querySelector('label[for=samplingMode]').hidden=fast;$('size').disabled=fast;$('negativeEnabled').disabled=fast;$('negativePrompt').disabled=fast;$('cfgScale').disabled=fast;if(fast){$('size').value='512x512';$('negativeEnabled').checked=false}$('workflowNote').textContent=fast?'크기가 512×512로 고정돼요. 반복 구간은 결과를 보고 직접 고르세요.':'';updateResolution();refreshButton()}
 $('workflowId').onchange=workflowControls; function refreshButton(){$('generate').disabled=busy||!(ready&&imageData&&workflowReady())}
-async function check(){try{const s=await fetch('/api/status').then(r=>r.json());ready=s.comfy&&s.modelsReady&&s.licenseConfirmed;workflowStates=s.spriteWorkflows||[];if(s.turboV4===false){const v4=$('samplingMode').querySelector('[value="turbo-v4"]');v4.disabled=true;if($('samplingMode').value==='turbo-v4')$('samplingMode').value='quality'}if(s.spriteBackground){for(const option of $('backgroundRemoval').querySelectorAll('[value^="ai"]')){option.dataset.ready=String(s.spriteBackground.ready);option.disabled=!s.spriteBackground.ready;}if(!s.spriteBackground.ready&&['ai','ai-sparks','ai-soft'].includes($('backgroundRemoval').value)){$('removeBackground').checked=false;$('spriteBackgroundNote').textContent='AI 배경 제거 준비 중입니다. 단색 제거를 선택하거나 준비 후 다시 시도하세요.'}backgroundControls()}const fast=workflowStates.find(w=>w.id==='fasth3-sprite');$('workflowId').options[1].disabled=!fast?.ready;$('workflowId').options[1].textContent=fast?.ready?'걷기·달리기 전용 · 실험 중':'걷기·달리기 전용 · 준비 중';$('status').className='status '+(ready?'ready':'');const text=!s.comfy?'생성 엔진이 꺼져 있어요':!s.licenseConfirmed?'관리자의 라이선스 확인이 필요해요':!s.modelsReady?'모델을 준비하고 있어요':'생성 준비 완료';$('status').querySelector('span:last-child').textContent=text;if(!busy)$('message').textContent=ready?'이미지를 넣고 생성을 시작하세요.':'생성 엔진이 아직 준비되지 않았습니다.'}catch(e){ready=false;$('status').querySelector('span:last-child').textContent='서버 연결이 끊겼습니다. 재연결 대기 중…'}refreshButton()}
+async function check(){try{const s=await fetch('/api/status').then(r=>r.json());ready=s.comfy&&s.modelsReady&&s.licenseConfirmed;workflowStates=s.spriteWorkflows||[];if(s.turboV4===false){const v4=$('samplingMode').querySelector('[value="turbo-v4"]');v4.disabled=true;if($('samplingMode').value==='turbo-v4')$('samplingMode').value='quality'}if(s.spriteBackground){for(const option of $('backgroundRemoval').querySelectorAll('[value^="ai"]')){option.dataset.ready=String(s.spriteBackground.ready);option.disabled=!s.spriteBackground.ready;}if(!s.spriteBackground.ready&&['ai','ai-sparks','ai-soft'].includes($('backgroundRemoval').value)){$('removeBackground').checked=false;$('spriteBackgroundNote').textContent='AI 배경 제거 준비 중입니다. 단색 제거를 선택하거나 준비 후 다시 시도하세요.'}backgroundControls()}const fast=workflowStates.find(w=>w.id==='fasth3-sprite');$('workflowRow').hidden=!fast?.ready;$('workflowId').options[1].disabled=!fast?.ready;$('workflowId').options[1].textContent=fast?.ready?'걷기·달리기 전용 · 실험 중':'걷기·달리기 전용 · 준비 중';$('status').className='status '+(ready?'ready':'');const text=!s.comfy?'생성 서버가 꺼져 있어요 · 관리자에게 알려 주세요':!s.licenseConfirmed?'관리자의 라이선스 확인이 필요해요':!s.modelsReady?'모델을 준비하고 있어요':'생성 준비 완료';$('status').querySelector('span:last-child').textContent=text;if(!busy)$('message').textContent=ready?'이미지를 넣고 생성을 시작하세요.':'아직 생성할 수 없어요. 잠시 뒤 다시 확인해 주세요.'}catch(e){ready=false;$('status').querySelector('span:last-child').textContent='서버 연결이 끊겼습니다. 재연결 대기 중…'}refreshButton()}
 function customMotionMissing(){if($('action').value!=='custom'||$('prompt').value.trim())return false;const assistant=window.spritePromptAssistant;if(assistant?.drafts()){if($('spriteMotionNotes').value.trim())return false;$('spriteMotionNotes').focus();$('message').textContent='어떻게 움직일지 적어 주세요.';return true}$('spriteAdvanced').open=true;$('prompt').focus();$('message').textContent='고급 설정의 동작 설명을 적어 주세요.';return true}
-$('generate').onclick=async()=>{if(busy||reportInvalid('effectDescription')||reportInvalid('frames')||($('removeBackground').checked&&$('backgroundRemoval').value==='flat'&&reportInvalid('backgroundTolerance'))||($('negativeEnabled').checked&&reportInvalid('cfgScale'))||customMotionMissing())return;busy=true;generationNote='';refreshButton();$('result').style.display='none';try{generationNote=await window.spritePromptAssistant?.prepare()||'';if(window.spritePromptAssistant&&!window.spritePromptAssistant.validate()){busy=false;refreshButton();return}const [width,height]=calculatedSize();$('message').textContent='작업 등록 중...';const body={...window.assetStart?.payload(),...window.spritePromptAssistant?.payload(),...window.spriteCombatPayload?.(),imageData,filename,workflowId:$('workflowId').value,motionPadding:Number($('motionPadding').value),motionSpeed:Number($('motionSpeed').value),trimAction:$('trimAction').checked,removeBackground:$('removeBackground').checked,backgroundRemoval:$('backgroundRemoval').value,backgroundTolerance:$('backgroundRemoval').value==='flat'?Number($('backgroundTolerance').value):24,animationType:$('action').value,facing:$('facing').value,blinkMode:$('blink').value,motionStrength:$('motionStrength').value,subjectType:$('subjectType').value,samplingMode:$('samplingMode').value,negativeEnabled:$('negativeEnabled').checked,negativePrompt:$('negativePrompt').value,cfgScale:Number($('cfgScale').value),prompt:$('prompt').value,loop:$('loop').checked,optimizeLoop:$('optimizeLoop').checked,duration:Number($('duration').value),width,height,frameCount:Number($('frames').value),seed:$('seed').value,stabilize:$('stabilize').checked};const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await r.json();if(!r.ok)throw Error(data.error||'등록 실패');poll(data.jobId)}catch(e){$('message').textContent=e.message;busy=false;refreshButton()}};
+$('generate').onclick=async()=>{if(busy||window.spriteMotionPresetValidate?.()===false||reportInvalid('effectDescription')||reportInvalid('frames')||($('removeBackground').checked&&$('backgroundRemoval').value==='flat'&&reportInvalid('backgroundTolerance'))||($('negativeEnabled').checked&&reportInvalid('cfgScale'))||customMotionMissing())return;busy=true;generationNote='';refreshButton();$('result').style.display='none';try{generationNote=await window.spritePromptAssistant?.prepare()||'';if(window.spritePromptAssistant&&!window.spritePromptAssistant.validate()){busy=false;refreshButton();return}const [width,height]=calculatedSize();$('message').textContent='작업 등록 중...';const body={...window.assetStart?.payload(),...window.spritePromptAssistant?.payload(),...window.spriteMotionPresetPayload?.(),...window.spriteCombatPayload?.(),imageData,filename,workflowId:$('workflowId').value,motionPadding:Number($('motionPadding').value),motionSpeed:Number($('motionSpeed').value),trimAction:$('trimAction').checked,removeBackground:$('removeBackground').checked,backgroundRemoval:$('backgroundRemoval').value,backgroundTolerance:$('backgroundRemoval').value==='flat'?Number($('backgroundTolerance').value):24,animationType:$('action').value,facing:$('facing').value,blinkMode:$('blink').value,motionStrength:$('motionStrength').value,subjectType:$('subjectType').value,samplingMode:$('samplingMode').value,negativeEnabled:$('negativeEnabled').checked,negativePrompt:$('negativePrompt').value,cfgScale:Number($('cfgScale').value),prompt:$('prompt').value,loop:$('loop').checked,optimizeLoop:$('optimizeLoop').checked,duration:Number($('duration').value),width,height,frameCount:Number($('frames').value),seed:$('seed').value,stabilize:$('stabilize').checked};const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await r.json();if(!r.ok)throw Error(data.error||'등록 실패');poll(data.jobId)}catch(e){$('message').textContent=e.message;busy=false;refreshButton()}};
 $('duration').onchange=updateButtonText;
 $('size').onchange=updateResolution;
 $('resetPrompt').onclick=()=>{if(confirm('작성한 동작 설명을 선택한 동작의 기본 템플릿으로 바꿀까요?'))$('prompt').value=selectedPreset()};
@@ -279,4 +299,4 @@ window.applyRecreatePreset=function(s){
   return '이전 작업의 설정을 불러왔어요. 원본 이미지를 다시 넣어 주세요.';
 };
 </script>
-<script>window.receiveGeneratedImage=file=>setImage(file);</script><script src="assets/sprite-combat.js"></script><script src="assets/sprite-prompts.js"></script><script src="assets/asset-start.js"></script><script src="/assets/character-context.js"></script><script src="assets/creation-workspace.js"></script><script src="assets/sprite-examples.js"></script><script src="assets/sprite-simple.js"></script></body></html>
+<script>window.receiveGeneratedImage=file=>setImage(file);</script><script src="assets/sprite-combat.js"></script><script src="assets/sprite-prompts.js"></script><script src="assets/asset-start.js"></script><script src="/assets/character-context.js"></script><script src="assets/creation-workspace.js"></script><script src="assets/sprite-examples.js"></script><script src="assets/sprite-simple.js"></script><link rel="stylesheet" href="assets/sprite-motion-presets.css"><script src="assets/sprite-motion-presets.js"></script></body></html>

@@ -1,7 +1,7 @@
 /* Drafts are optional and editable; generation never triggers analysis. */
 (()=>{
  const el=id=>document.getElementById(id);let ready=false,pending=false,serial=0;
- function refresh(){el('describeReference').disabled=!ready||!source||pending;el('describeReference').textContent=pending?'이미지 분석 중…':'이미지 분석 후 AI 프롬프트 자동 생성'}
+ function refresh(){el('describeReference').disabled=!ready||!source||pending;el('describeReference').textContent=pending?'이미지 분석 중…':'이미지 보고 설명 자동 작성'}
  el('captionPrivacy').textContent='팀 서버의 이미지 분석 모델로 처리합니다. 외부 AI 서비스로 이미지를 보내지 않아요. 초안은 확인한 뒤 설명에 적용하세요.';
  (window.imageModelsRequest||api('api/images/models')).then(s=>{ready=Boolean(s.caption?.ready&&!s.caption?.external);el('captionStatus').textContent=ready?'로컬 분석 준비됨 · CPU 분석에는 시간이 걸릴 수 있어요.':'로컬 이미지 분석 모델 설치 중입니다. 완료 후 새로고침해 주세요.';refresh()}).catch(()=>{el('captionStatus').textContent='이미지 분석 준비 상태를 확인하지 못했어요.'});
  const clearDraft=()=>{serial++;el('captionReview').hidden=true;el('captionDraft').value='';el('captionSummary').textContent='';if(ready)el('captionStatus').textContent='머리·얼굴·의상·소품의 세부 특징을 분석해 프롬프트를 만들 수 있어요.';refresh()};window.addEventListener('image-reference-ready',clearDraft);window.addEventListener('image-reference-cleared',clearDraft);
