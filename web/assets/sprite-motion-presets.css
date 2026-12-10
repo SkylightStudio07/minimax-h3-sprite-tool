@@ -1,0 +1,9 @@
+.motion-presets{border-top:1px solid var(--line);margin:16px 0;padding-top:2px}
+.motion-presets[hidden],.motion-presets [hidden]{display:none!important}
+html.creation-layout .creation-settings .motion-presets label{margin-top:12px}
+html.creation-layout .creation-settings .motion-presets details{margin-top:10px}
+html.creation-layout .creation-settings .motion-presets summary{font-size:13px;color:var(--text-2);cursor:pointer}
+html.creation-layout .creation-settings .motion-presets textarea{min-height:140px;font-size:13px;line-height:1.6}
+html.creation-layout .creation-settings .motion-presets button{margin-top:10px;padding:10px;font-size:13px}
+#motionPresetStatus{margin:8px 0 0}
+#motionPresetStatus[data-error="true"]{color:var(--warn,#ffca63)}

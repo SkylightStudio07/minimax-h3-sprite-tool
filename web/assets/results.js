@@ -279,14 +279,14 @@ function resultCard(j,{guest=false}={}){
 /* ---------------------------------------------------------------- lists */
 const resultLists={};
 const LIST_CONFIG={
-  gallery:{pane:'galleryPane',grid:'galleryList',more:'galleryMore',count:'galleryCount',params:{}},
-  my:{pane:'myDone',grid:'myList',more:'myMore',count:'myDoneCount',params:{owner:'me'}},
+  gallery:{pane:'galleryPane',grid:'galleryList',pager:'galleryPager',count:'galleryCount',params:{}},
+  my:{pane:'myDone',grid:'myList',pager:'myPager',count:'myDoneCount',params:{owner:'me'}},
   public:{pane:'publicGallery',grid:'publicGalleryList',more:'publicMore',params:{size:12},guest:true}
 };
 function resultList(name){
   if(resultLists[name])return resultLists[name];
   const config=LIST_CONFIG[name],root=$(config.pane),state={type:'',owner:'',q:'',page:0,pages:1,total:0,ticket:0};
-  const more=$(config.more),search=root.querySelector('[data-search]');
+  const more=config.more?$(config.more):null,pager=config.pager?$(config.pager):null,search=root.querySelector('[data-search]');
   function emptyState(){
     const filtered=state.type||state.owner||state.q,box=node('div',undefined,'empty');
     if(filtered){
@@ -297,8 +297,19 @@ function resultList(name){
     }else box.textContent=name==='my'?'아직 완료된 내 결과가 없어요. 홈에서 첫 작업을 만들어 보세요.':'아직 완료된 결과가 없습니다. 팀 서버에서 생성한 결과가 여기에 모입니다.';
     return box;
   }
-  async function load(reset){
-    const ticket=++state.ticket,page=reset?1:state.page+1,params=new URLSearchParams({page,size:LIST_SIZE,...config.params});
+  /* Page-by-page lists draw a pager; the public landing list appends with a more button. */
+  function drawPager(){
+    if(!pager)return;pager.replaceChildren();if(state.pages<=1)return;
+    const go=(page,label,current)=>{const b=node('button',label);b.type='button';b.disabled=page<1||page>state.pages;if(current)b.setAttribute('aria-current','page');b.onclick=()=>{load(false,page);$(config.grid).scrollIntoView({behavior:'instant',block:'start'})};return b};
+    const prev=go(state.page-1,'‹');prev.setAttribute('aria-label','이전 페이지');pager.append(prev);
+    let start=Math.max(1,state.page-2),end=Math.min(state.pages,start+4);start=Math.max(1,end-4);
+    if(start>1){pager.append(go(1,'1'));if(start>2)pager.append(node('span','…','ui-text-3'))}
+    for(let n=start;n<=end;n++)pager.append(go(n,String(n),n===state.page));
+    if(end<state.pages){if(end<state.pages-1)pager.append(node('span','…','ui-text-3'));pager.append(go(state.pages,String(state.pages)))}
+    const next=go(state.page+1,'›');next.setAttribute('aria-label','다음 페이지');pager.append(next);
+  }
+  async function load(reset,target){
+    const ticket=++state.ticket,page=target||(reset||pager?1:state.page+1),params=new URLSearchParams({page,size:LIST_SIZE,...config.params});
     for(const key of ['type','owner','q'])if(state[key])params.set(key,state[key]);
     if(more)more.setAttribute('aria-busy','true');
     try{
@@ -306,8 +317,8 @@ function resultList(name){
       if(ticket!==state.ticket)return;
       Object.assign(state,{page:d.page,pages:d.pages,total:d.total});
       const grid=$(config.grid);
-      if(reset)grid.replaceChildren();
-      grid.append(...d.jobs.map(j=>resultCard(j,{guest:!!config.guest})));
+      if(reset||pager)grid.replaceChildren();
+      grid.append(...d.jobs.map(j=>resultCard(j,{guest:!!config.guest})));drawPager();
       if(!d.total)grid.replaceChildren(emptyState());
       if(config.count)$(config.count).textContent=d.total?String(d.total):'';
       if(more)more.hidden=d.page>=d.pages;
@@ -403,12 +414,12 @@ function renderDetail(j){
   if(kind==='rigging'&&canEdit(j))actions.append(linkButton('리깅 스튜디오 열기','rigging-editor?job='+encodeURIComponent(j.id),{cls:'ui-btn ui-btn--primary',iconName:'edit'}));
   if(kind==='video'&&(j.loopSheet||j.spriteSheet))actions.append(linkButton('시트 다운로드',j.loopSheet||j.spriteSheet,{download:true,cls:'ui-btn ui-btn--primary',iconName:'download'}));
   if(canEdit(j)&&kind!=='music')actions.append((()=>{const b=actionButton('캐릭터에 연결','ui-btn','folder');b.onclick=()=>withBusy(b,()=>attachCharacterResult(j));return b})());
-  if(canEdit(j)&&kind==='video'&&(j.video||j.loopVideo))actions.append(linkButton('반복 구간 고르기','loop-editor?job='+encodeURIComponent(j.id),{cls:'ui-btn ui-btn--primary',iconName:'edit'}));
+  if(canEdit(j)&&kind==='video'&&(j.video||j.loopVideo))actions.append(linkButton('반복 구간 고르기','loop-editor?job='+encodeURIComponent(j.id),{cls:'ui-btn',iconName:'edit'}));
   if(canEdit(j)&&(kind==='video'&&(j.spriteSheet||j.loopSheet)||kind==='image'&&j.settings?.sheetLayout))actions.append(linkButton('프레임 편집','frame-editor?job='+encodeURIComponent(j.id),{cls:'ui-btn',iconName:'edit'}));
   if(kind==='music'&&j.audio)actions.append(playButton(j,'ui-btn ui-btn--primary'));
   if(j.settings)actions.append(linkButton('이 설정으로 다시 만들기',`#/${CREATE_ROUTE[kind]}?from=${encodeURIComponent(j.id)}`,{cls:'ui-btn',iconName:'refresh'}));
   if(canEdit(j))actions.append(moreMenu([{...renameItem(j),onClick:async()=>{if(await ResultActions.rename(j)!==null)openJob(j.id)}},removeItem(j)],'결과 관리'));
-  titleRow.append(glyph,text,actions);head.append(back,titleRow);
+  titleRow.append(text);head.append(back,titleRow,actions);
 
   const grid=node('div',undefined,'detail-grid'),main=node('div',undefined,'detail-main'),side=node('aside',undefined,'detail-side');
   if(kind==='image')renderImageDetail(j,main,side);

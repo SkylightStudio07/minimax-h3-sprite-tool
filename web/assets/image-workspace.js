@@ -8,7 +8,7 @@
   create:['만들 이미지 설명','외형과 의상을 설명하면 새 캐릭터 이미지를 만듭니다. 그림체는 예시를 보고 고를 수 있어요.','캐릭터 설명','이미지 만들기','생성한 후보를 비교하고 원하는 이미지를 골라 주세요.'],
   convert:['원화를 전투 스프라이트로','원화의 외형을 참고해 방향과 전투 자세를 바꿉니다.','남길 외형과 의상','스프라이트 후보 만들기','입력 이미지 → 방향·자세 조정 → 후보 비교 → 부분 수정'],
   edit:['바꿀 부분 설명','이미지를 올리고 바꿀 부분만 붉게 칠하세요. 칠하지 않은 영역은 유지됩니다.','어떻게 고칠까요?','칠한 부분 수정하기','B 칠하기 · E 지우기 · Ctrl+Z 되돌리기. 붉은 영역만 바뀝니다.'],
-  sheet:['4방향 캐릭터 시트','캐릭터 외형을 설명하고 도트풍 또는 SD풍을 고르세요. 생성 후 방향과 정렬을 확인해 주세요.','캐릭터 설명','4방향 시트 만들기','3열 × 4행 시트 초안. 프레임 정렬·방향별 의상은 확인이 필요해요.']
+  sheet:['4방향 캐릭터 시트','캐릭터 외형을 설명하고 도트풍 또는 SD풍을 고르세요. 생성 후 방향과 정렬을 확인해 주세요.','캐릭터 설명','4방향 정지 시트 만들기','3열 × 4행 시트 초안. 프레임 정렬·방향별 의상은 확인이 필요해요.']
  };
  const examples={knight:'adult knight, silver bob hair, blue eyes, navy long coat, leather gloves, black boots, travel bag',scout:'adult scout, short auburn hair, grey tactical jacket, black fitted trousers, combat boots, mechanical gauntlet',mage:'adult mage, long teal hair, cream cloak, dark green tunic, leather boots, wooden staff'};
  function canUse(id){return models.some(m=>m.id===id&&m.ready)}
@@ -65,7 +65,7 @@
  el('assetKind').onchange=()=>{if(el('assetKind').value==='side'){changing=true;window.applyCutsceneRecipe();changing=false;asset.type='side';el('assetFacing').value='right'}else if(el('assetKind').value==='live2d'){el('preset').value='live2d';el('assetFacing').value='front'}else el('preset').value=el('assetKind').value==='illustration'?'illustration':'sprite';syncAsset();refresh()};
  el('assetFacing').onchange=()=>{syncAsset();if(el('poseEnabled').checked){if(['left','right'].includes(asset.facing)){window.applyReferenceBattlePose?.();if(asset.facing==='left')el('poseMirror').click()}else window.restoreImagePose?.({})}refresh()};
  document.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>{el('prompt').value=examples[b.dataset.example];el('prompt').focus()});
- window.addEventListener('image-reference-ready',()=>{el('sourceFileNote').textContent=`${source.width} × ${source.height} · 이미지를 불러왔어요.`;el('canvasWrap').hidden=false;refresh()});
+ window.addEventListener('image-reference-ready',()=>{el('referenceSetup').classList.add('has-source');el('sourceFileNote').textContent=`${source.width} × ${source.height} · 이미지를 불러왔어요.`;el('canvasWrap').hidden=false;refresh()});
  const receive=window.receiveGeneratedImage;window.receiveGeneratedImage=async(file,s)=>{const result=await receive(file);if(s)window.assetStart.restore(s);return result};
  document.getElementById('imageLibraryWide').addEventListener('click',e=>{const b=e.target.closest('[data-use-look],[data-use-style]');if(!b||b.disabled)return;refresh();window.closeImageLibrary?.()});
  window.addEventListener('image-library-open',e=>{if(e.detail==='lookGallery'){if(task!=='create')el('lookGroup').value='';el('lookGroup').dispatchEvent(new Event('change'))}});

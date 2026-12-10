@@ -3,11 +3,11 @@
 
 /* A section that always uses the dark palette, whatever the page theme (Astra-style alternation). */
 .tone-ink {
-  --bg: #0e0d12; --surface: #17161d; --surface-2: #1f1e26; --surface-3: #2a2932;
-  --line: #2b2a33; --line-strong: #3d3b47; --text: #efeef4; --text-2: #aba8b9; --text-3: #8c8998;
-  --primary: #7357ff; --primary-hover: #8068ff; --primary-soft: rgba(138, 114, 255, .16); --primary-soft-2: rgba(138, 114, 255, .26); --primary-text: #bfb3ff;
-  --sprite-soft: rgba(74, 166, 255, .14); --rig-soft: rgba(166, 132, 255, .16); --music-soft: rgba(255, 111, 132, .14);
-  --checker-a: #1c1b22; --checker-b: #16151b;
+  --bg: #101013; --surface: #1b1b1f; --surface-2: #232327; --surface-3: #2c2c32;
+  --line: #2c2c32; --line-strong: #3d3d45; --text: #f2f4f6; --text-2: #b0b8c1; --text-3: #8b95a1;
+  --primary: #3182f6; --primary-hover: #4593fc; --primary-soft: rgba(49, 130, 246, .16); --primary-soft-2: rgba(49, 130, 246, .28); --primary-text: #64a8ff;
+  --sprite-soft: rgba(69, 147, 252, .16); --rig-soft: rgba(157, 133, 255, .16); --music-soft: rgba(255, 107, 119, .15);
+  --checker-a: #26262b; --checker-b: #1e1e22;
   background: var(--bg); color: var(--text); color-scheme: dark;
 }
 

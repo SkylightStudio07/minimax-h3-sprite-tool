@@ -6,8 +6,9 @@
  if(!kind||!main)return;
  const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
  const button=(text,run)=>{const b=node('button','ui-btn ui-btn--sm',text);b.type='button';b.onclick=run;return b};
- const names={image:'이미지 스튜디오',sprite:'스프라이트 만들기',rig:'2D 리깅 만들기'};
- document.documentElement.classList.add('creation-layout');document.body.classList.add('creation-studio');document.body.dataset.creationKind=kind;
+ const names={image:'캐릭터 원화',sprite:'움직이는 스프라이트',rig:'Live2D 리깅'};
+ document.documentElement.classList.add('creation-layout');try{if(window.top!==window)document.documentElement.classList.add('in-shell')}catch{document.documentElement.classList.add('in-shell')}
+document.body.classList.add('creation-studio');document.body.dataset.creationKind=kind;
  if(kind!=='image')document.documentElement.classList.add('embedded-studio');
  main.classList.add('creation-workspace');
  const toolbar=node('header','creation-toolbar'),title=node('h1','',names[kind]),mobile=node('div','creation-mobile-tabs');

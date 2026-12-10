@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>이미지 스튜디오 · Sprite Lab</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>캐릭터 원화 · Sprite Lab</title>
 <script src="assets/ui.js"></script><link rel="stylesheet" href="assets/ui.css"><link rel="stylesheet" href="assets/image-library-grid.css"><link rel="stylesheet" href="assets/image-workspace.css"><link rel="stylesheet" href="assets/creation-workspace.css"><link rel="stylesheet" href="assets/image-pixel.css"><link rel="stylesheet" href="assets/image-model-gallery.css"></head>
 <body data-asset-studio="image" data-image-ux="guided"><main>
 <header class="studio-heading"><div><p class="eyebrow">IMAGE STUDIO</p><h1>게임에 쓸 캐릭터 이미지</h1><p>새로 그리거나, 준비한 원화를 게임 스프라이트로 바꿔 보세요.</p></div><button id="libraryToggle" type="button" class="ui-btn" aria-controls="imageLibraryWide" aria-expanded="false">그림체 둘러보기</button></header>
 <nav class="task-tabs" aria-label="이미지 작업 선택">
 <button type="button" data-task="create" aria-pressed="true"><span class="task-icon">✦</span><strong>새 이미지 만들기</strong><small>설명으로 캐릭터 원화 생성</small></button>
-<button type="button" data-task="convert" aria-pressed="false"><span class="task-icon">↗</span><strong>원화를 스프라이트로</strong><small>내 캐릭터를 전투 자세로 변환</small></button>
+<button type="button" data-task="convert" aria-pressed="false"><span class="task-icon">↗</span><strong>전투 자세로 바꾸기</strong><small>내 원화를 옆모습 전투 자세로</small></button>
 <button type="button" data-task="edit" aria-pressed="false"><span class="task-icon">◌</span><strong>그림 일부 고치기</strong><small>칠한 부분의 손·의상·소품 수정</small></button>
-<button type="button" data-task="sheet" aria-pressed="false"><span class="task-icon">▦</span><strong>4방향 시트 만들기</strong><small>도트·SD 캐릭터 시트 초안</small></button><button type="button" data-task="pixel" aria-pressed="false"><span class="task-icon">▧</span><strong>픽셀 아트</strong><small>로컬 전용 · 도트 PNG 초안</small></button></nav>
+<button type="button" data-task="sheet" aria-pressed="false"><span class="task-icon">▦</span><strong>4방향 정지 시트</strong><small>도트·SD 캐릭터 시트 초안</small></button><button type="button" data-task="pixel" aria-pressed="false"><span class="task-icon">▧</span><strong>픽셀 아트</strong><small>로컬 전용 · 도트 PNG 초안</small></button></nav>
 <div class="columns">
 <form id="form" class="panel studio-settings"><div class="settings-scroll">
 <div class="section-caption"><span class="step-number">1</span><h2 id="taskTitle">만들 이미지 설명</h2></div><p id="taskHelp" class="muted">캐릭터의 외형과 의상을 적어 주세요. 생성 설정은 준비해 두었어요.</p>

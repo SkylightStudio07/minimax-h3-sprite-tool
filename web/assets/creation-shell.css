@@ -9,3 +9,7 @@ body.creation-route #pageHead,body.creation-route :is(#generatePane,#riggingPane
 body.creation-route .workspace>.pane:not([hidden]){flex:1;display:flex;min-height:0;gap:0}
 body.creation-route .workspace .studio-frame{display:block;width:100%;height:100%!important;min-height:0!important;flex:1;border:0}
 @media(max-width:900px){body.creation-route .workspace{padding-bottom:calc(64px + env(safe-area-inset-bottom))}body.creation-route .shell-bar{padding-inline:12px}body.creation-route .shell{height:100dvh}}
+
+/* Entry step: the question replaces the studio frame until it is answered. */
+body.creation-route .workspace>.pane.is-entry>.studio-frame{display:none!important}
+body.creation-route .workspace>.pane:not(.is-entry)>.creation-entry{display:none!important}

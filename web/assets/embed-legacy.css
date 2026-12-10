@@ -17,7 +17,7 @@ html.embedded-studio, html.embedded-studio body { min-height: 0; height: auto; b
 .embedded-studio h3 { font-size: var(--fs-lg); font-weight: 650; }
 .embedded-studio .muted, .embedded-studio .sub, .embedded-studio small, .embedded-studio .notice { color: var(--text-2); }
 .embedded-studio .notice { font-size: var(--fs-xs); line-height: 1.7; }
-.embedded-studio .eyebrow { color: var(--primary-text); font-size: var(--fs-xs); font-weight: 650; letter-spacing: .02em; }
+.embedded-studio .eyebrow { color: var(--text-3); font-size: var(--fs-sm); font-weight: 600; }
 .embedded-studio a { color: var(--primary-text); }
 .embedded-studio code { color: var(--primary-text); }
 
@@ -53,7 +53,7 @@ html.embedded-studio, html.embedded-studio body { min-height: 0; height: auto; b
 }
 .embedded-studio button:hover { background: var(--surface-2); color: var(--text); transform: none; }
 .embedded-studio button:disabled { opacity: .45; cursor: not-allowed; }
-.embedded-studio #generate, .embedded-studio button.primary { border-color: transparent; background: var(--primary); color: var(--on-primary); font-weight: 650; box-shadow: 0 1px 2px rgba(76, 43, 214, .25); }
+.embedded-studio #generate, .embedded-studio button.primary { border-color: transparent; background: var(--primary); color: var(--on-primary); font-weight: 650; box-shadow: none; }
 .embedded-studio #generate:hover, .embedded-studio button.primary:hover { background: var(--primary-hover); color: var(--on-primary); }
 .embedded-studio #form > #generate { margin-top: var(--sp-2); min-height: var(--control-h-lg); padding: 0 var(--sp-6); border-radius: var(--r-lg); font-size: var(--fs-lg); }
 .embedded-studio .secondary, .embedded-studio .examples button { min-height: var(--control-h-sm); padding: 0 var(--sp-3); border-color: var(--line); background: var(--surface-2); color: var(--text-2); font-size: var(--fs-sm); box-shadow: none; }
@@ -63,7 +63,7 @@ html.embedded-studio, html.embedded-studio body { min-height: 0; height: auto; b
 .embedded-studio .drop { border: 1.5px dashed var(--line-strong); border-radius: var(--r-lg); color: var(--text-2); background-color: var(--checker-a); background-image: conic-gradient(var(--checker-b) 25%, transparent 0 50%, var(--checker-b) 0 75%, transparent 0); background-size: 20px 20px; transition: border-color var(--dur) var(--ease); }
 .embedded-studio .drop:hover, .embedded-studio .drop.drag { border-color: var(--primary); }
 
-.embedded-studio .status { padding: var(--sp-3) var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); color: var(--text-2); font-size: var(--fs-sm); line-height: 1.7; }
+.embedded-studio .status { padding: var(--sp-3) var(--sp-4); border: 0; border-radius: var(--r-md); background: var(--surface-3); color: var(--text-2); font-size: var(--fs-sm); line-height: 1.7; }
 .embedded-studio .status .dot { background: var(--warning); box-shadow: none; }
 .embedded-studio .ready .dot { background: var(--success); }
 .embedded-studio .status.error { color: var(--danger-text); background: var(--danger-soft); border-color: transparent; }

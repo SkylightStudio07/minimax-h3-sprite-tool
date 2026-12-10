@@ -15,7 +15,7 @@ html.creation-layout .creation-settings .settings-scroll{padding:0;overflow:visi
 html.creation-layout .creation-settings .panel h1{font-size:18px;line-height:1.5;margin:0 0 8px}
 html.creation-layout .creation-settings .panel h2{font-size:15px;margin:0 0 12px}
 html.creation-layout .creation-settings .source-panel h2{font-size:14px}
-html.creation-layout .creation-settings label{font-size:12px;margin-top:12px}
+html.creation-layout .creation-settings label{font-size:13px;margin-top:12px}
 html.creation-layout .creation-settings textarea{width:100%;min-height:110px;max-width:100%;resize:vertical}
 html.creation-layout .creation-settings :is(input,select,textarea){max-width:100%;min-width:0;font:inherit;color:var(--text);background-color:var(--surface);border-color:var(--line-strong);border-radius:8px}
 html.creation-layout .creation-settings input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html.creation-layout .creation-settings select{width:100%;min-height:36px;padding:7px 9px}
@@ -23,39 +23,39 @@ html.creation-layout .creation-settings input[type=checkbox],html.creation-layou
 html.creation-layout .creation-settings .row,html.creation-layout .creation-settings .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 html.creation-layout .creation-settings .row>div,html.creation-layout .creation-settings .row>label{min-width:0}
 html.creation-layout .creation-settings .check,html.creation-layout .creation-settings .option{display:flex;align-items:center;gap:7px;grid-column:1/-1}
-html.creation-layout .creation-settings .drop{min-height:140px;padding:14px;background:var(--surface-2);border:1px dashed var(--line-strong);border-radius:10px;font-size:12px}
+html.creation-layout .creation-settings .drop{min-height:140px;padding:14px;background:var(--surface-2);border:1px dashed var(--line-strong);border-radius:10px;font-size:13px}
 html.creation-layout .creation-settings .drop img{max-height:170px;max-width:100%;object-fit:contain}
-html.creation-layout .creation-settings .source-note{font-size:11px;padding-top:10px;line-height:1.7}
-html.creation-layout .creation-settings .notice,html.creation-layout .creation-settings .muted{font-size:11px;line-height:1.7;color:var(--text-3)}
+html.creation-layout .creation-settings .source-note{font-size:13px;padding-top:10px;line-height:1.7}
+html.creation-layout .creation-settings .notice,html.creation-layout .creation-settings .muted{font-size:13px;line-height:1.7;color:var(--text-3)}
 html.creation-layout .creation-settings .task-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 20px}
-html.creation-layout .creation-settings .task-tabs button{padding:10px 8px 10px 30px;font-size:12px}
+html.creation-layout .creation-settings .task-tabs button{padding:10px 8px 10px 30px;font-size:13px}
 html.creation-layout .creation-settings .task-tabs small{display:none}
 html.creation-layout .creation-settings .task-icon{left:10px;top:12px;font-size:15px}
 html.creation-layout .creation-settings .character-context-compact{margin:0 0 16px;min-height:0;max-width:none}
 .creation-character,.creation-mask-settings,.creation-help{margin:0 0 18px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.creation-character summary,.creation-mask-settings summary,.creation-help summary{cursor:pointer;font-weight:650;font-size:12px}
+.creation-character summary,.creation-mask-settings summary,.creation-help summary{cursor:pointer;font-weight:650;font-size:13px}
 html.creation-layout .creation-settings .asset-entry{margin:0;padding:0;border:0;background:transparent;box-shadow:none}
 html.creation-layout .creation-settings .asset-type-grid{grid-template-columns:1fr;gap:8px}
 html.creation-layout .creation-settings .asset-type-card{padding:10px}
-html.creation-layout .creation-settings .asset-type-card small{margin-top:3px;font-size:11px}
+html.creation-layout .creation-settings .asset-type-card small{margin-top:3px;font-size:13px}
 html.creation-layout .creation-settings .asset-entry-row{grid-template-columns:1fr}
-html.creation-layout .creation-settings .asset-context{margin:0 0 16px;font-size:12px}
+html.creation-layout .creation-settings .asset-context{margin:0 0 16px;font-size:13px}
 html.creation-layout .creation-character section{margin:10px 0 0!important;padding:0!important;box-shadow:none;border:0;background:transparent}
 html.creation-layout .creation-help .help{border:0;padding:8px 0;margin:0}
 html.creation-layout .creation-submit{flex:none;margin:0;padding:14px 18px 12px;border-top:1px solid var(--line);background:var(--surface);max-height:42%;overflow:auto}
 html.creation-layout .creation-submit .generate-bar{margin:0;padding:0;border:0;position:static;background:transparent}
 html.creation-layout .creation-submit #generate{width:100%;min-height:44px;margin:8px 0 0;padding:10px;background:var(--primary);color:var(--on-primary);border:1px solid transparent;border-radius:9px;font:650 13px/1.5 var(--font,system-ui);cursor:pointer}
 html.creation-layout .creation-submit #generate:disabled{opacity:.45;cursor:not-allowed}
-html.creation-layout .creation-submit :is(#message,#status){margin:8px 0 0;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-.creation-queue-note{margin:8px 0 0;font-size:10px;line-height:1.6;color:var(--text-3)}
+html.creation-layout .creation-submit :is(#message,#status){margin:8px 0 0;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.creation-queue-note{margin:8px 0 0;font-size:12px;line-height:1.6;color:var(--text-3)}
 .creation-output{min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
 .creation-output-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px;min-height:58px;border-bottom:1px solid var(--line);flex:none}
 .creation-output-tabs,.creation-output-tools{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
 .creation-output-header button{white-space:nowrap}
 html.creation-layout .creation-output-header button,html.creation-layout .creation-toolbar button{width:auto;margin:0}
-.creation-candidate-count{min-width:42px;text-align:center;color:var(--text-3);font-size:11px;font-variant-numeric:tabular-nums}
-.creation-work-message{flex:none;margin:0;padding:7px 22px;font-size:11px;color:var(--text-3);border-bottom:1px solid var(--line);max-height:58px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
-.creation-region{max-width:130px;min-height:30px;border:1px solid var(--line-strong);border-radius:7px;background:var(--surface);color:var(--text);font:12px var(--font,system-ui);padding:4px 8px}
+.creation-candidate-count{min-width:42px;text-align:center;color:var(--text-3);font-size:13px;font-variant-numeric:tabular-nums}
+.creation-work-message{flex:none;margin:0;padding:7px 22px;font-size:13px;color:var(--text-3);border-bottom:1px solid var(--line);max-height:58px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.creation-region{max-width:130px;min-height:30px;border:1px solid var(--line-strong);border-radius:7px;background:var(--surface);color:var(--text);font:13px var(--font,system-ui);padding:4px 8px}
 .creation-output-scroll{flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding:22px;position:relative}
 .creation-page{min-width:0;min-height:100%;}
 html.creation-layout .creation-page>.panel{margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;min-width:0}
@@ -63,7 +63,7 @@ html.creation-layout .creation-page #resultEmpty{min-height:calc(100dvh - 225px)
 html.creation-layout .creation-page .result-heading{margin-bottom:14px}
 .creation-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;text-align:center;border:1px dashed var(--line-strong);border-radius:12px;background:var(--surface);padding:30px;gap:12px}
 .creation-empty-icon{font-size:40px;color:var(--primary);opacity:.6}
-.creation-empty h2{font-size:16px}.creation-empty p{font-size:12px;color:var(--text-3);max-width:380px;margin:0}
+.creation-empty h2{font-size:16px}.creation-empty p{font-size:13px;color:var(--text-3);max-width:380px;margin:0}
 html.creation-layout .creation-page[data-page=source]{height:100%}
 .creation-source-image{display:block;width:100%;height:100%;max-height:100%;object-fit:contain;background:var(--surface)}
 html.creation-layout .creation-output #results{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;align-items:start}
@@ -95,13 +95,13 @@ html.creation-layout #maskWork>.mask-layout{display:flex;flex:1;min-height:0;mar
 html.creation-layout #maskWork #canvasScroll{width:100%;flex:1;height:auto;min-height:120px;max-height:none;overflow:auto}
 html.creation-layout .creation-mask-settings .tools{position:static;width:auto;display:flex;flex-direction:column;gap:6px;padding-top:10px}
 html.creation-layout .creation-mask-settings .mode-picker{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}
-html.creation-layout .creation-mask-settings .mode-picker label{padding:10px;margin:0;font-size:12px}
-html.creation-layout .creation-mask-settings #maskIntro{font-size:11px;margin:8px 0;color:var(--text-3)}
+html.creation-layout .creation-mask-settings .mode-picker label{padding:10px;margin:0;font-size:13px}
+html.creation-layout .creation-mask-settings #maskIntro{font-size:13px;margin:8px 0;color:var(--text-3)}
 html.creation-layout .creation-output .mask-commandbar{margin:0;padding:10px;gap:8px}
 html.creation-layout .creation-output .mask-shortcuts{margin:0;padding:0;border:0}
 html.creation-layout .creation-output .mask-historybar{margin:4px 0}
-html.creation-layout .creation-mask-settings .tools .tool{margin:0;width:100%;min-height:34px;font-size:12px}
-html.creation-layout .creation-mask-settings .legend{font-size:11px;padding:10px}
+html.creation-layout .creation-mask-settings .tools .tool{margin:0;width:100%;min-height:34px;font-size:13px}
+html.creation-layout .creation-mask-settings .legend{font-size:13px;padding:10px}
 html.creation-layout .creation-output #maskGuide{overflow:auto;min-height:0}
 html.creation-layout button[aria-pressed=true]{border-color:var(--primary);color:var(--primary-text);background:var(--primary-soft)}
 @media(min-width:1700px){html.creation-layout .creation-layout-grid{grid-template-columns:380px minmax(0,1fr)}}
@@ -116,13 +116,54 @@ html.creation-layout button[aria-pressed=true]{border-color:var(--primary);color
  html.creation-layout .creation-page #resultEmpty{min-height:300px}
  html.creation-layout .creation-page[data-display=stage] #results>article{min-height:0}
  html.creation-layout .creation-page[data-display=stage] #results img{height:45dvh;min-height:180px}
- html.creation-layout #maskWork>.mode-picker label{font-size:11px;padding:7px}
- html.creation-layout #maskIntro{font-size:11px}html.creation-layout #maskWork .range{min-width:100px}
+ html.creation-layout #maskWork>.mode-picker label{font-size:13px;padding:7px}
+ html.creation-layout #maskIntro{font-size:13px}html.creation-layout #maskWork .range{min-width:100px}
  html.creation-layout #maskIntro,.creation-output .mask-nav-hint{display:none}
  html.creation-layout .mask-commandbar{padding:7px;gap:5px;margin:0}
- html.creation-layout .mask-commandbar button,html.creation-layout .mask-historybar button{padding:6px 8px;font-size:11px;min-height:30px}
- html.creation-layout .mask-commandbar #maskToolStatus{font-size:11px}
+ html.creation-layout .mask-commandbar button,html.creation-layout .mask-historybar button{padding:6px 8px;font-size:13px;min-height:30px}
+ html.creation-layout .mask-commandbar #maskToolStatus{font-size:13px}
  html.creation-layout .mask-historybar{margin:0;gap:4px}
  .creation-work-message{padding:6px 12px;max-height:45px}
- .creation-toolbar #libraryToggle{font-size:11px;min-height:30px}.creation-submit .creation-queue-note{display:none}
+ .creation-toolbar #libraryToggle{font-size:13px;min-height:30px}.creation-submit .creation-queue-note{display:none}
 }
+
+/* ---- TDS readability pass: one title (the shell's), 13px minimum text, larger controls. */
+html.in-shell .creation-toolbar h1{display:none}
+@media(min-width:701px){html.in-shell .creation-toolbar:not(:has(> :not(h1):not(.creation-mobile-tabs))){display:none}}
+html.creation-layout body{background:var(--bg)}
+html.creation-layout .creation-settings{border-right:0}
+html.creation-layout .creation-settings-scroll{padding:24px}
+html.creation-layout .creation-settings .panel h2,html.creation-layout .creation-settings .source-panel h2{font-size:17px;font-weight:700;letter-spacing:-.02em;margin:0 0 14px}
+html.creation-layout .creation-settings label{font-size:14px;font-weight:600;color:var(--text-2);margin-top:16px}
+html.creation-layout .creation-settings :is(.notice,.muted,.source-note){font-size:13px;line-height:1.6;color:var(--text-3)}
+html.creation-layout .creation-settings :is(input,select,textarea){border-color:var(--line);border-radius:12px}
+html.creation-layout .creation-settings input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),html.creation-layout .creation-settings select{min-height:44px;padding:10px 14px}
+html.creation-layout .creation-settings textarea{padding:12px 14px}
+html.creation-layout .creation-settings .drop{min-height:160px;border-radius:16px;background:var(--surface-2);font-size:14px;color:var(--text-3)}
+html.creation-layout .creation-settings .task-tabs button{font-size:14px}
+.creation-character,.creation-mask-settings,.creation-help{padding:14px 0}
+.creation-character summary,.creation-mask-settings summary,.creation-help summary{font-size:14px;font-weight:600;color:var(--text-2)}
+html.creation-layout .creation-settings .asset-type-card small,html.creation-layout .creation-settings .asset-context{font-size:13px}
+html.creation-layout .creation-submit{padding:16px 24px 18px;border-top:1px solid var(--line)}
+html.creation-layout .creation-submit #generate{min-height:54px;border-radius:14px;font:700 17px/1.4 var(--font,system-ui)}
+html.creation-layout .creation-submit :is(#message,#status){font-size:14px;color:var(--text-2)}
+.creation-queue-note{font-size:13px}
+.creation-output-header{min-height:64px;padding:12px 24px;border-bottom:0;background:var(--bg)}
+html.creation-layout .creation-output-header .ui-btn{height:38px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--text-3);font-size:15px;font-weight:600;box-shadow:none}
+html.creation-layout .creation-output-header .ui-btn:hover{background:var(--surface-3);color:var(--text)}
+html.creation-layout .creation-output-header .ui-btn[aria-pressed=true]{background:var(--surface);color:var(--text)}
+html.creation-layout .creation-output-header .ui-btn:disabled{opacity:.4}
+.creation-work-message{padding:0 24px 8px;font-size:13px;border-bottom:0;background:var(--bg)}
+.creation-work-message:empty{display:none}
+@media(max-width:700px){html.creation-layout .creation-settings-scroll{padding:16px}html.creation-layout .creation-submit{padding:12px 16px}}
+html.in-shell.creation-layout .creation-settings .task-tabs{display:none}
+html.in-shell .creation-toolbar{min-height:0;padding:12px 24px 0;border-bottom:0;background:var(--bg)}
+/* Reference uploader: a plain button; the heading goes once an image is in. */
+html.creation-layout .reference-setup h3{font-size:15px;margin:0 0 10px}
+html.in-shell .reference-setup.has-source h3{display:none}
+html.creation-layout .reference-setup .source-upload{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--surface-3);color:var(--text-2);font-size:14px;font-weight:600;cursor:pointer}
+html.creation-layout .reference-setup .source-upload:hover{background:var(--line)}
+html.creation-layout .reference-setup .source-upload input{display:none}
+html.creation-layout .reference-setup.has-source .source-upload::before{content:"이미지 바꾸기"}
+html.creation-layout .reference-setup.has-source .source-upload{font-size:0}
+html.creation-layout .reference-setup.has-source .source-upload::before{font-size:14px}
