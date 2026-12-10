@@ -473,6 +473,6 @@ hr { border: 0; border-top: 1px solid var(--line); margin: var(--sp-6) 0; }
 /* ------------------------------------------------------------------ brand */
 .ui-brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; color: var(--text); text-decoration: none; font-weight: 700; font-size: var(--fs-lg); letter-spacing: -.02em; }
 .ui-brand:hover { text-decoration: none; }
-.ui-brand__mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--primary); color: #fff; box-shadow: none; }
-.ui-brand__mark svg { width: 18px; height: 18px; }
+.ui-brand__mark { display: grid; place-items: center; width: 32px; height: 32px; color: var(--primary); }
+.ui-brand__mark svg { width: 32px; height: 32px; fill: currentColor; stroke: none; }
 .ui-brand small { display: block; font-size: 11px; font-weight: 500; color: var(--text-3); letter-spacing: 0; }

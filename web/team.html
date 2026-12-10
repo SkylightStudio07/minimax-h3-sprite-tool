@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sprite Lab · 게임 에셋 스튜디오</title>
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 <script src="assets/ui.js"></script>
 <link rel="stylesheet" href="assets/ui.css">
 <link rel="stylesheet" href="assets/results.css">
@@ -227,6 +228,7 @@ body.creation-route .crumb b { font-weight: 700; }
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
   <symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 32 32" fill="currentColor" stroke="none"><rect x="2" y="5" width="15" height="22" rx="4.5" opacity=".22"/><rect x="8" y="5" width="15" height="22" rx="4.5" opacity=".5"/><rect x="14" y="5" width="15" height="22" rx="4.5"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4M22 5h-4"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></symbol>
@@ -258,7 +260,7 @@ body.creation-route .crumb b { font-weight: 700; }
 <div id="auth" class="landing">
   <a class="ui-sr-only" href="#authForm">로그인으로 바로가기</a>
   <header class="l-nav" id="landingNav">
-    <a class="ui-brand" href="#top"><span class="ui-brand__mark"><svg class="ui-icon"><use href="#i-spark"/></svg></span><span>Sprite Lab<small>게임 에셋 스튜디오</small></span></a>
+    <a class="ui-brand" href="#top"><span class="ui-brand__mark"><svg class="ui-icon"><use href="#i-logo"/></svg></span><span>Sprite Lab<small>게임 에셋 스튜디오</small></span></a>
     <nav class="l-links" aria-label="메인 페이지 섹션">
       <a href="#tools">도구</a><a href="#characters">캐릭터</a><a href="#workflow">작업 흐름</a><a href="#publicGallery">갤러리</a>
     </nav>
@@ -273,14 +275,14 @@ body.creation-route .crumb b { font-weight: 700; }
     <a href="#tools">도구</a><a href="#characters">캐릭터</a><a href="#workflow">작업 흐름</a><a href="#publicGallery">갤러리</a><a href="live2d">공개 Live2D</a>
   </nav>
 
-  <section class="l-hero tone-ink" id="top" aria-label="소개">
+  <section class="l-hero" id="top" aria-label="소개">
     <div class="l-hero-copy">
-      <span class="ui-badge ui-badge--primary" data-reveal><svg class="ui-icon badge-icon"><use href="#i-spark"/></svg>팀 전용 게임 에셋 스튜디오</span>
-      <h1 class="ui-display" data-reveal style="--reveal-delay:1">그림 한 장에<br><span class="ui-gradient-text">숨을 불어넣다</span></h1>
-      <p class="ui-lead" data-reveal style="--reveal-delay:2">몇 줄의 설명으로 캐릭터 원화를 그리고, 그 그림으로 걷고 숨 쉬는 스프라이트와 Live2D풍 캐릭터를 만든 뒤 장면에 어울리는 배경 음악까지 곁들입니다. 동아리 게임에 들어갈 에셋을 이곳에서 함께 만들어요.</p>
+      <span class="l-eyebrow" data-reveal>동아리 게임 에셋 스튜디오</span>
+      <h1 class="ui-display" data-reveal style="--reveal-delay:1">그림 한 장으로<br>움직이는 게임 캐릭터를</h1>
+      <p class="ui-lead" data-reveal style="--reveal-delay:2">캐릭터 원화를 그리고, 그 그림으로 걷고 숨 쉬는 스프라이트와 Live2D 캐릭터를 만듭니다. 장면에 맞는 배경 음악까지 한곳에서 끝내요.</p>
       <div class="l-hero-ctas" data-reveal style="--reveal-delay:3">
         <button class="ui-btn ui-btn--primary ui-btn--lg" type="button" data-auth-open="login">로그인하고 시작하기</button>
-        <a class="ui-btn ui-btn--lg" href="#tools">둘러보기</a>
+        <a class="ui-btn ui-btn--ghost ui-btn--lg" href="#tools">무엇을 만들 수 있나요</a>
       </div>
       <div class="l-hero-stats" data-reveal style="--reveal-delay:4">
         <span><b>4</b>제작 도구</span><span><b id="statGallery">–</b>공개 결과</span><span><b id="statLive">–</b>공개 Live2D</span>
@@ -292,41 +294,35 @@ body.creation-route .crumb b { font-weight: 700; }
       <iframe id="heroPlayer" title="움직이는 공개 캐릭터" tabindex="-1" aria-hidden="true"></iframe>
       <div class="l-stage-caption"><b id="heroCharName"></b><span class="hint">마우스를 움직여 보세요</span><span class="l-dots" id="heroDots"></span><a class="ui-btn ui-btn--soft ui-btn--sm" id="heroCharLink" href="live2d">직접 움직여 보기</a></div>
     </div>
-    <a class="l-scroll-cue" href="#tools">스크롤</a>
   </section>
 
-  <section class="l-section l-slant" id="tools" aria-labelledby="toolsTitle">
-    <div class="l-head" data-reveal><span class="l-kicker">TOOLS</span><h2 id="toolsTitle">무엇을 만들 수 있나요</h2><p>모든 작업은 팀 GPU 서버에서 차례로 생성되고, 완성되면 팀 갤러리에 모입니다.</p></div>
-    <div class="l-carousel" data-reveal>
-      <button class="ui-btn ui-btn--icon" id="toolPrev" type="button" aria-label="이전 도구"><svg class="ui-icon"><use href="#i-arrow-left"/></svg></button>
-      <div class="l-track" id="toolTrack" tabindex="0" aria-roledescription="carousel" aria-label="제작 도구">
-        <article class="l-tool" aria-roledescription="slide" id="toolImage">
-          <div class="l-tool-media l-styles" id="toolImageMedia"><img src="assets/style-diversity/flat-color-operator.webp" alt="" loading="lazy" decoding="async" data-label="플랫 컬러" class="is-on"><img src="assets/style-diversity/painterly-operator.webp" alt="" loading="lazy" decoding="async" data-label="회화풍"><img src="assets/style-diversity/smooth-anime-booster-operator.webp" alt="" loading="lazy" decoding="async" data-label="부드러운 애니"><img src="assets/style-diversity/smooth-lines-operator.webp" alt="" loading="lazy" decoding="async" data-label="깔끔한 선"><span class="l-style-chip" id="toolStyleChip">플랫 컬러</span></div>
-          <div class="l-tool-body"><h3><span class="feature-icon feature-icon--sm feature-icon--rig"><svg class="ui-icon"><use href="#i-spark"/></svg></span>캐릭터 원화</h3><p>외형과 의상을 설명하고 그림체를 고르면 원화 후보를 여러 장 그려 줍니다. 가진 그림을 게임용 전투 자세로 바꾸거나 일부만 고칠 수도 있어요.</p><ul><li class="ui-badge">그림체 선택</li><li class="ui-badge">전투 스프라이트 변환</li><li class="ui-badge">부분 수정</li><li class="ui-badge">4방향 시트</li><li class="ui-badge">픽셀 아트</li></ul></div>
-        </article>
-        <article class="l-tool" aria-roledescription="slide">
-          <div class="l-tool-media ui-checker" id="toolSpriteMedia"><span class="feature-icon feature-icon--sprite"><svg class="ui-icon ui-icon--lg"><use href="#i-sprite"/></svg></span></div>
-          <div class="l-tool-body"><h3><span class="feature-icon feature-icon--sm feature-icon--sprite"><svg class="ui-icon"><use href="#i-sprite"/></svg></span>스프라이트</h3><p>캐릭터 이미지 한 장으로 Idle·Walk·Attack 같은 애니메이션 영상을 만들고, 원하는 프레임 수의 스프라이트 시트로 뽑습니다.</p><ul><li class="ui-badge">루프 보정</li><li class="ui-badge">투명 시트</li><li class="ui-badge">시트 재추출</li></ul></div>
-        </article>
-        <article class="l-tool" aria-roledescription="slide">
-          <div class="l-tool-media l-live ui-checker" id="toolRigMedia"><span class="feature-icon feature-icon--rig"><svg class="ui-icon ui-icon--lg"><use href="#i-rig"/></svg></span><img alt="" decoding="async"><iframe id="toolRigPlayer" title="움직이는 2D 리깅 예시" tabindex="-1" aria-hidden="true"></iframe></div>
-          <div class="l-tool-body"><h3><span class="feature-icon feature-icon--sm feature-icon--rig"><svg class="ui-icon"><use href="#i-rig"/></svg></span>2D 리깅</h3><p>AI가 레이어를 나누고 눈·입·머리카락이 움직이는 초안을 만듭니다. 리깅 스튜디오에서 표정·본·애니메이션까지 다듬어 PSD와 Unity로 내보냅니다.</p><ul><li class="ui-badge">레이어 분리</li><li class="ui-badge">표정 차분</li><li class="ui-badge">IK·타임라인</li><li class="ui-badge">Unity V1·V2</li></ul></div>
-        </article>
-        <article class="l-tool" aria-roledescription="slide">
-          <div class="l-tool-media" style="background:var(--music-soft)"><div class="l-wave" aria-hidden="true"><i style="--h:30;--i:0"></i><i style="--h:62;--i:1"></i><i style="--h:44;--i:2"></i><i style="--h:88;--i:3"></i><i style="--h:56;--i:4"></i><i style="--h:100;--i:5"></i><i style="--h:70;--i:6"></i><i style="--h:40;--i:7"></i><i style="--h:82;--i:8"></i><i style="--h:52;--i:9"></i><i style="--h:66;--i:10"></i><i style="--h:34;--i:11"></i><i style="--h:74;--i:12"></i><i style="--h:46;--i:13"></i></div></div>
-          <div class="l-tool-body"><h3><span class="feature-icon feature-icon--sm feature-icon--music"><svg class="ui-icon"><use href="#i-music"/></svg></span>게임 BGM</h3><p>기획서나 분위기 설명을 넣으면 프롬프트를 정리해 장면에 맞는 배경 음악을 만듭니다. 가사가 있는 곡도 만들 수 있어요.</p><ul><li class="ui-badge">기획서 기반</li><li class="ui-badge">FLAC</li><li class="ui-badge">ABC 악보</li></ul></div>
-        </article>
-      </div>
-      <button class="ui-btn ui-btn--icon" id="toolNext" type="button" aria-label="다음 도구"><svg class="ui-icon"><use href="#i-arrow"/></svg></button>
+  <section class="l-section" id="tools" aria-labelledby="toolsTitle">
+    <div class="l-head" data-reveal><span class="l-eyebrow">만들 수 있는 것</span><h2 id="toolsTitle">원화에서 움직임, 음악까지</h2><p>모든 작업은 팀 GPU 서버에서 차례로 생성되고, 완성되면 팀 갤러리에 모입니다.</p></div>
+    <div class="l-tools" id="toolTrack" aria-label="제작 도구">
+      <article class="l-tool" id="toolImage" data-reveal>
+        <div class="l-tool-media l-styles" id="toolImageMedia"><img src="assets/style-diversity/flat-color-operator.webp" alt="" loading="lazy" decoding="async" data-label="플랫 컬러" class="is-on"><img src="assets/style-diversity/painterly-operator.webp" alt="" loading="lazy" decoding="async" data-label="회화풍"><img src="assets/style-diversity/smooth-anime-booster-operator.webp" alt="" loading="lazy" decoding="async" data-label="부드러운 애니"><img src="assets/style-diversity/smooth-lines-operator.webp" alt="" loading="lazy" decoding="async" data-label="깔끔한 선"><span class="l-style-chip" id="toolStyleChip">플랫 컬러</span></div>
+        <div class="l-tool-body"><h3>캐릭터 원화</h3><p>외형과 의상을 설명하고 그림체를 고르면 원화 후보를 여러 장 그려 줍니다. 가진 그림을 전투 자세로 바꾸거나 일부만 고칠 수도 있어요.</p><span class="l-tool-tags">그림체 선택 · 전투 자세 변환 · 부분 수정 · 4방향 시트 · 픽셀 아트</span></div>
+      </article>
+      <article class="l-tool" data-reveal style="--reveal-delay:1">
+        <div class="l-tool-media ui-checker" id="toolSpriteMedia"><span class="feature-icon feature-icon--sprite"><svg class="ui-icon ui-icon--lg"><use href="#i-sprite"/></svg></span></div>
+        <div class="l-tool-body"><h3>움직이는 스프라이트</h3><p>캐릭터 이미지 한 장으로 Idle·Walk·Attack 같은 애니메이션 영상을 만들고, 원하는 프레임 수의 스프라이트 시트로 뽑습니다.</p><span class="l-tool-tags">루프 보정 · 투명 시트 · 시트 재추출</span></div>
+      </article>
+      <article class="l-tool" data-reveal style="--reveal-delay:2">
+        <div class="l-tool-media l-live ui-checker" id="toolRigMedia"><span class="feature-icon feature-icon--rig"><svg class="ui-icon ui-icon--lg"><use href="#i-rig"/></svg></span><img alt="" decoding="async"><iframe id="toolRigPlayer" title="움직이는 2D 리깅 예시" tabindex="-1" aria-hidden="true"></iframe></div>
+        <div class="l-tool-body"><h3>Live2D 리깅</h3><p>AI가 레이어를 나누고 눈·입·머리카락이 움직이는 초안을 만듭니다. 리깅 스튜디오에서 표정·본·애니메이션까지 다듬어 PSD와 Unity로 내보냅니다.</p><span class="l-tool-tags">레이어 분리 · 표정 차분 · IK·타임라인 · Unity V1·V2</span></div>
+      </article>
+      <article class="l-tool" data-reveal style="--reveal-delay:3">
+        <div class="l-tool-media l-tool-media--music"><div class="l-wave" aria-hidden="true"><i style="--h:30;--i:0"></i><i style="--h:62;--i:1"></i><i style="--h:44;--i:2"></i><i style="--h:88;--i:3"></i><i style="--h:56;--i:4"></i><i style="--h:100;--i:5"></i><i style="--h:70;--i:6"></i><i style="--h:40;--i:7"></i><i style="--h:82;--i:8"></i><i style="--h:52;--i:9"></i><i style="--h:66;--i:10"></i><i style="--h:34;--i:11"></i><i style="--h:74;--i:12"></i><i style="--h:46;--i:13"></i></div></div>
+        <div class="l-tool-body"><h3>게임 BGM</h3><p>기획서나 분위기 설명을 넣으면 프롬프트를 정리해 장면에 맞는 배경 음악을 만듭니다. 가사가 있는 곡도 만들 수 있어요.</p><span class="l-tool-tags">기획서 기반 · FLAC · ABC 악보</span></div>
+      </article>
     </div>
-    <div class="l-carousel-dots l-dots" id="toolDots"><button type="button" data-index="0" aria-label="캐릭터 원화"></button><button type="button" data-index="1" aria-label="스프라이트"></button><button type="button" data-index="2" aria-label="2D 리깅"></button><button type="button" data-index="3" aria-label="게임 BGM"></button></div>
   </section>
 
-  <section class="l-section l-slant tone-ink" id="characters" aria-labelledby="charName" hidden>
+  <section class="l-section l-section--tint" id="characters" aria-labelledby="charName" hidden>
     <div class="l-chars">
       <div class="l-char-art" data-reveal><img id="charArt" alt="" decoding="async"></div>
       <div class="l-char-info" data-reveal style="--reveal-delay:1">
-        <span class="l-kicker">CHARACTERS · 공개 Live2D</span>
+        <span class="l-eyebrow">공개 Live2D</span>
         <h3 id="charName"></h3>
         <p>이미지 한 장을 Sprite Lab에서 레이어로 나누고 표정과 움직임을 붙였습니다. 로그인 없이 직접 움직이고 조절해 볼 수 있어요.</p>
         <span class="ui-small ui-text-3" id="charUpdated"></span>
@@ -336,30 +332,30 @@ body.creation-route .crumb b { font-weight: 700; }
     </div>
   </section>
 
-  <section class="l-section l-slant" id="workflow" aria-labelledby="workflowTitle">
-    <div class="l-head" data-reveal><span class="l-kicker">WORKFLOW</span><h2 id="workflowTitle">작업은 이렇게 흘러갑니다</h2></div>
-    <div class="l-steps">
-      <div class="l-step" data-reveal><b>원화 준비</b><span>가진 그림을 올리거나 캐릭터 원화에서 새로 그립니다. 그다음 동작이나 눈·입 영역을 지정합니다.</span></div>
-      <div class="l-step" data-reveal style="--reveal-delay:1"><b>AI 생성</b><span>팀 대기열에서 순서대로 생성합니다. 창을 닫아도 서버에서 계속되고, 끝나면 알려 드려요.</span></div>
-      <div class="l-step" data-reveal style="--reveal-delay:2"><b>다듬기</b><span>리깅 스튜디오에서 레이어·표정·본·애니메이션을 고치고 버전별로 저장합니다.</span></div>
-      <div class="l-step" data-reveal style="--reveal-delay:3"><b>내보내기·공유</b><span>시트·PSD·Unity 패키지로 내려받고, 팀원과 링크로 함께 작업합니다.</span></div>
-    </div>
+  <section class="l-section" id="workflow" aria-labelledby="workflowTitle">
+    <div class="l-head" data-reveal><span class="l-eyebrow">작업 흐름</span><h2 id="workflowTitle">네 단계면 끝나요</h2></div>
+    <ol class="l-steps">
+      <li class="l-step" data-reveal><b>원화 준비</b><span>가진 그림을 올리거나 캐릭터 원화에서 새로 그립니다. 그다음 동작이나 눈·입 영역을 지정합니다.</span></li>
+      <li class="l-step" data-reveal style="--reveal-delay:1"><b>AI 생성</b><span>팀 대기열에서 순서대로 생성합니다. 창을 닫아도 서버에서 계속되고, 끝나면 알려 드려요.</span></li>
+      <li class="l-step" data-reveal style="--reveal-delay:2"><b>다듬기</b><span>리깅 스튜디오에서 레이어·표정·본·애니메이션을 고치고 버전별로 저장합니다.</span></li>
+      <li class="l-step" data-reveal style="--reveal-delay:3"><b>내보내기·공유</b><span>시트·PSD·Unity 패키지로 내려받고, 팀원과 링크로 함께 작업합니다.</span></li>
+    </ol>
   </section>
 
-  <section class="l-section l-slant tone-ink" id="publicGallery" aria-labelledby="galleryTitle">
-    <div class="l-head" data-reveal><span class="l-kicker">GALLERY</span><h2 id="galleryTitle">팀이 만든 결과</h2><p>완성된 스프라이트 영상과 시트입니다. 로그인 없이 볼 수 있어요.</p></div>
+  <section class="l-section l-section--tint" id="publicGallery" aria-labelledby="galleryTitle">
+    <div class="l-head" data-reveal><span class="l-eyebrow">갤러리</span><h2 id="galleryTitle">팀이 만든 결과</h2><p>완성된 스프라이트 영상과 시트입니다. 로그인 없이 볼 수 있어요.</p></div>
     <div id="publicGalleryList" class="result-grid"></div>
     <div class="list-more"><button class="ui-btn" type="button" id="publicMore" hidden>더 보기</button></div>
   </section>
 
-  <section class="l-section l-slant">
+  <section class="l-section">
     <div class="l-cta" data-reveal>
-      <h2>동아리원이라면 바로 시작할 수 있어요</h2>
+      <h2>동아리원이라면<br>바로 시작할 수 있어요</h2>
       <p>가입 요청을 보내면 관리자가 확인한 뒤 승인합니다.</p>
       <div class="ui-row"><button class="ui-btn ui-btn--primary ui-btn--lg" type="button" data-auth-open="login">로그인</button><button class="ui-btn ui-btn--lg" type="button" data-auth-open="register">가입 요청</button></div>
     </div>
   </section>
-  <footer class="l-footer tone-ink">
+  <footer class="l-footer">
     <span>© Sprite Lab · 동아리 내부 게임 에셋 스튜디오</span>
     <nav aria-label="바닥글"><a href="live2d">공개 Live2D</a><a href="guide">사용 가이드</a><a href="#top">맨 위로</a></nav>
   </footer>
@@ -389,7 +385,7 @@ body.creation-route .crumb b { font-weight: 700; }
   <a class="ui-sr-only" href="#workspaceMain">작업 화면으로 바로가기</a>
   <aside class="shell-side" id="sideNav" aria-label="사이트 메뉴">
     <div class="side-head">
-      <a class="ui-brand" href="#/home"><span class="ui-brand__mark"><svg class="ui-icon"><use href="#i-spark"/></svg></span><span>Sprite Lab<small>게임 에셋 스튜디오</small></span></a>
+      <a class="ui-brand" href="#/home"><span class="ui-brand__mark"><svg class="ui-icon"><use href="#i-logo"/></svg></span><span>Sprite Lab<small>게임 에셋 스튜디오</small></span></a>
       <button class="ui-btn ui-btn--ghost ui-btn--icon ui-btn--sm side-close" id="navClose" type="button" aria-label="메뉴 닫기"><svg class="ui-icon ui-icon--sm"><use href="#i-x"/></svg></button>
     </div>
     <nav class="ui-nav" aria-label="작업 공간">

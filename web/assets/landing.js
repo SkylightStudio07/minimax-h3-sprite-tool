@@ -3,7 +3,7 @@
  * Page-wide mouse movement is forwarded so the characters follow the cursor.
  * Loaded before team.html's inline script; initLanding() runs from showAuth(). */
 
-let landingBound=false,landingItems=[],heroIndex=0,showcaseIndex=0,toolIndex=0,heroPlayer=null,toolPlayer=null,rigCardVisible=false,pendingPointer=null;
+let landingBound=false,landingItems=[],heroIndex=0,showcaseIndex=0,heroPlayer=null,toolPlayer=null,rigCardVisible=false,pendingPointer=null;
 const livePlayers=[];
 const liveAllowed=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData;
 const narrowLayout=()=>matchMedia('(max-width: 860px)').matches;
@@ -115,8 +115,8 @@ function bindLanding(){
   $('landingMenu').onclick=()=>{const open=$('landingSheet').hidden;$('landingSheet').hidden=!open;$('landingMenu').setAttribute('aria-expanded',String(open))};
   $('landingSheet').addEventListener('click',event=>{if(event.target.closest('a'))closeLandingSheet()});
 
-  // Over the dark hero the nav is transparent and light; past it, it turns solid in the page theme.
-  const nav=$('landingNav'),onScroll=()=>{const solid=scrollY>8;nav.classList.toggle('is-solid',solid);nav.classList.toggle('tone-ink',!solid)};
+  // The nav sits on the page background at the top and gets a solid backdrop once the page scrolls.
+  const nav=$('landingNav'),onScroll=()=>nav.classList.toggle('is-solid',scrollY>8);
   addEventListener('scroll',onScroll,{passive:true});onScroll();
   const links=[...document.querySelectorAll('#landingNav .l-links a')];
   const sectionObserver=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting)links.forEach(a=>a.setAttribute('aria-current',String(a.hash==='#'+entry.target.id)))},{rootMargin:'-45% 0px -50% 0px'});
@@ -132,11 +132,6 @@ function bindLanding(){
   addEventListener('pointermove',event=>{if(event.pointerType!=='mouse')return;const first=!pendingPointer;pendingPointer=event;if(first)requestAnimationFrame(forwardPointer)},{passive:true});
   $('heroDots').addEventListener('click',event=>{const b=event.target.closest('button');if(b)setHeroCharacter(Number(b.dataset.index))});
 
-  $('toolPrev').onclick=()=>setTool(toolIndex-1);$('toolNext').onclick=()=>setTool(toolIndex+1);
-  document.querySelectorAll('.l-tool').forEach((card,index)=>card.addEventListener('click',event=>{if(index!==toolIndex&&!narrowLayout()&&!event.target.closest('a')){event.preventDefault();setTool(index)}}));
-  $('toolDots').addEventListener('click',event=>{const b=event.target.closest('button');if(b)setTool(Number(b.dataset.index))});
-  $('toolTrack').addEventListener('keydown',event=>{if(event.key==='ArrowLeft')setTool(toolIndex-1);if(event.key==='ArrowRight')setTool(toolIndex+1)});
-  setTool(0);
 
   // 캐릭터 원화 card cycles one character through several styles while it is in view.
   const styleImages=[...document.querySelectorAll('#toolImageMedia img')];let styleIndex=0,styleVisible=false;
@@ -190,24 +185,15 @@ function setShowcase(index){
 }
 
 /* ----------------------------------------------------------------- tools */
-function setTool(index){
-  const cards=[...document.querySelectorAll('.l-tool')],count=cards.length;
-  toolIndex=(index+count)%count;
-  cards.forEach((card,i)=>{
-    let offset=i-toolIndex;if(offset>count/2)offset-=count;if(offset<-count/2)offset+=count;
-    card.style.setProperty('--offset',offset);card.style.setProperty('--depth',Math.abs(offset));
-    card.setAttribute('aria-current',String(offset===0));
-    const video=card.querySelector('video');if(video){if(offset===0||narrowLayout())video.play().catch(()=>{});else video.pause()}
-  });
-  $('toolDots').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',String(i===toolIndex)));
-  syncToolPlayer();
+/* The tool cards sit in a plain grid; the sprite card's loop plays while it is on screen. */
+function watchToolVideo(video){
+  new IntersectionObserver(([entry])=>{if(entry.isIntersecting)video.play().catch(()=>{});else video.pause()},{threshold:.3}).observe(video);
 }
 /* The small rigging player loads the first time its card is wanted, then plays only while wanted. */
 function syncToolPlayer(){
   if(!toolPlayer)return;
   const item=landingItems[1]||landingItems[0];
-  const rigIndex=[...document.querySelectorAll('.l-tool')].findIndex(card=>card.contains($('toolRigMedia')));
-  const wanted=rigCardVisible&&(narrowLayout()||toolIndex===rigIndex);
+  const wanted=rigCardVisible;
   if(wanted&&item&&!toolPlayer.frame.getAttribute('src')&&liveAllowed())loadLivePlayer(toolPlayer,item);
   setLiveActive(toolPlayer,wanted);
 }
@@ -216,7 +202,7 @@ function buildToolMedia(jobs){
   if(sprite){
     const video=node('video');video.muted=true;video.loop=true;video.playsInline=true;video.preload='metadata';
     if(sprite.poster)video.poster=url(sprite.poster);video.src=url(sprite.loopVideo||sprite.video);
-    $('toolSpriteMedia').replaceChildren(video);setTool(toolIndex);
+    $('toolSpriteMedia').replaceChildren(video);watchToolVideo(video);
   }
   const rigItem=landingItems[1]||landingItems[0];
   if(rigItem){const img=$('toolRigMedia').querySelector('img');img.src=url(rigItem.preview);img.alt=rigItem.title;$('toolRigMedia').classList.add('has-preview')}
