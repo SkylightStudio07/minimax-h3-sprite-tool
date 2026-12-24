@@ -76,7 +76,7 @@ def tqdm_seconds(start_offset, steps, end_offset=None):
     hours = int(m.group(1) or 0)
     minutes = int(m.group(2))
     seconds = float(m.group(3))
-    return hours * 3600 + minutes * 60 + seconds, "ComfyUI tqdm final 8/8 elapsed duration from logs/comfy.stderr.log"
+    return hours * 3600 + minutes * 60 + seconds, f"ComfyUI tqdm final {steps}/{steps} elapsed duration from logs/comfy.stderr.log"
 
 
 def main():

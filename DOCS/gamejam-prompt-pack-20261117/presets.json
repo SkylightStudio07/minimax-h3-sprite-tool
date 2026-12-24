@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "version": "gamejam-prompt-pack-20261117",
+  "scope": "human side-view sprites",
+  "status": "site-and-mcp-linked; quiet-idle smoke rendered; no preset quality approval",
+  "variables": {
+    "identity": "the exact original character in the reference",
+    "weapon": "the original held weapon",
+    "direction": "the same direction as the reference",
+    "effect_color": "pale cyan"
+  },
+  "samplingHints": {
+    "preferredIfAvailable": "turbo-v4",
+    "fallback": "quality",
+    "workflowId": "standard",
+    "note": "11/17 공개 MCP로 Turbo v4 준비 상태와 단일 idle 생성을 확인했다. 모델 선택은 프리셋 적용과 별도로 표시한다."
+  },
+  "applyPolicy": {
+    "overwritePromptOnlyOnExplicitApply": true,
+    "preserveSeed": true,
+    "preserveImage": true,
+    "preserveBackgroundRemoval": true,
+    "preserveEffectSettings": true,
+    "neverGenerateOnSelect": true
+  },
+  "presets": [
+    {
+      "id": "quiet-idle",
+      "label": "편안한 대기",
+      "subjectType": "human",
+      "weaponClass": "any",
+      "reviewStatus": "rendered-smoke-not-approved",
+      "promptTemplate": "A restrained living idle of {identity}. Keep the feet at the original support positions. Small relaxed adjustments pass through the wrists and elbows while the fitted clothing and equipment retain their solid proportions. Loose hair tips and hems move softly with a slight delay. Keep these movements small and continuous, connecting the same movement phase across the loop.",
+      "siteSettings": {
+        "animationType": "idle",
+        "loop": true,
+        "motionStrength": "low",
+        "duration": 3,
+        "frameCount": 24,
+        "workflowId": "standard"
+      },
+      "note": "호흡·가슴 팽창 지시를 기본으로 넣지 않는다. 목각인형 같으면 몸 전체를 크게 흔들기보다 관절 연결과 완급을 조정한다."
+    },
+    {
+      "id": "gun-settle-idle",
+      "label": "총을 받친 대기 · 실험",
+      "subjectType": "human",
+      "weaponClass": "gun",
+      "reviewStatus": "draft-not-rendered",
+      "promptTemplate": "A quiet low-ready idle of {identity}, holding {weapon} in the original grip. Both hands stay closed at their existing contact points. The forearms support the weight of the weapon. A tiny wrist correction lets the muzzle settle by about one trigger-guard width, then drift back gently. Elbows soften first and the heavy rigid weapon follows with a short delay; avoid an evenly timed up-down demonstration. Keep the original low-ready direction throughout, the fitted torso silhouette steady and both feet planted. Hair tips move softly and settle with their own delayed timing. Connect movement smoothly across the loop.",
+      "siteSettings": {
+        "animationType": "idle",
+        "loop": true,
+        "motionStrength": "low",
+        "duration": 3,
+        "frameCount": 24,
+        "workflowId": "standard"
+      },
+      "note": "11/9 사용자가 총의 목각인형 같은 왕복을 지적한 뒤 제안한 수정 방향. 이 문장은 생성하지 않았으며 사용자 요청으로 시험이 중단된 상태다."
+    },
+    {
+      "id": "aim-idle",
+      "label": "조준 대기",
+      "subjectType": "human",
+      "weaponClass": "gun",
+      "reviewStatus": "draft-not-rendered",
+      "promptTemplate": "A restrained aiming idle of {identity}. Keep {weapon} in the original grip, sight line toward {direction}. Allow a minute aim correction through the wrists and soft elbows while the weapon remains one rigid object. The shoulders receive this tiny adjustment without changing the fitted torso proportions. Keep the original support stance and steady gaze, with small delayed motion in loose hair or cloth. Maintain an unhurried continuous movement phase across the loop.",
+      "siteSettings": {
+        "animationType": "idle",
+        "loop": true,
+        "motionStrength": "low",
+        "duration": 3,
+        "frameCount": 24,
+        "workflowId": "standard"
+      },
+      "note": "원화가 이미 조준 자세일 때 사용. 원화가 낮은 총 자세면 이 프리셋을 자동 선택하지 않는다."
+    },
+    {
+      "id": "gun-single-shot",
+      "label": "제자리 단발 사격",
+      "subjectType": "human",
+      "weaponClass": "gun",
+      "reviewStatus": "draft-not-rendered",
+      "promptTemplate": "One physical shot by {identity} using {weapon} toward {direction}. Set the supporting stance, bring the existing weapon onto its appropriate sight line and fire once. Both hands keep their actual grip positions. Recoil travels from the rigid weapon into the arms, shoulders and hips, with the supporting knees receiving the impulse. Add one compact flash only at the real muzzle, followed by a small fading smoke puff. Restore balance and return to a readable ready stance.",
+      "siteSettings": {
+        "animationType": "attack",
+        "loop": false,
+        "motionStrength": "normal",
+        "duration": 3,
+        "frameCount": 24,
+        "workflowId": "standard"
+      },
+      "note": "리볼버·권총·산탄총을 구분해 weapon에 적는다. 원화에 없는 탄피·재장전·두 번째 총은 지시하지 않는다."
+    },
+    {
+      "id": "gun-step-shot",
+      "label": "한 발 내디디며 사격",
+      "subjectType": "human",
+      "weaponClass": "gun",
+      "reviewStatus": "draft-not-rendered",
+      "promptTemplate": "One decisive step-in shot by {identity}, holding {weapon}. Push from the rear supporting leg and place the front foot one short step toward {direction}. Carry the hips forward with the step while raising the weapon into its appropriate firing grip. As the front foot plants, fire once from the actual muzzle with a compact flash. Elbows fold and shoulders receive the recoil, with the rear leg stabilizing the stance. Recover aim, shift weight back and return the stepping foot to the original ready position. Hair and loose cloth trail the step and settle afterward.",
+      "siteSettings": {
+        "animationType": "attack",
+        "loop": false,
+        "motionStrength": "high",
+        "duration": 3,
+        "frameCount": 24,
+        "workflowId": "standard"
+      },
+      "note": "발을 실제로 들고 디디는 동작. 발 미끄러짐·프레임 밖 이펙트를 확인한다."
+    },
+    {
+      "id": "blade-horizontal",
+      "label": "빠른 횡베기",
+      "subjectType": "human",
+      "weaponClass": "blade",
+      "reviewStatus": "draft-not-rendered",
+      "promptTemplate": "One forceful horizontal cut toward {direction} by {identity} with {weapon}. Keep the weapon in the same actually holding hand. Plant the leading foot, load weight into the supporting leg and coil the hips and shoulders briefly. Drive the cut through hip rotation, then shoulder, elbow and wrist. The blade sweeps across the space in front of the character in one fast clear arc. The empty hand counterbalances. Stop the blade under control, then regain the original ready stance. Hair and clothing follow the body with a short delay.",
+      "siteSettings": {
+        "animationType": "attack",
+        "loop": false,
+        "motionStrength": "high",
+        "duration": 3,
+        "frameCount": 24,
+        "workflowId": "standard"
+      },
+      "note": "빈손으로 휘두르거나 무기를 두고 주문을 쓰는 결과를 거절한다. 쿠나이는 짧은 칼로 기술한다."
+    },
+    {
+      "id": "blade-downward",
+      "label": "빠르게 내려베기",
+      "subjectType": "human",
+      "weaponClass": "blade",
+      "reviewStatus": "draft-not-rendered",
+      "promptTemplate": "One decisive overhead-to-forward downward cut by {identity} with {weapon}. Use the original weapon grip. Set the rear leg, raise the existing blade briefly above the weapon-side shoulder and drive it down and forward toward {direction}, ending near the forward hip. The hips and shoulders lead; the front knee receives the weight as the foot plants. Make the strike fast after a short anticipation, then let the follow-through settle into a balanced ready stance.",
+      "siteSettings": {
+        "animationType": "attack",
+        "loop": false,
+        "motionStrength": "high",
+        "duration": 3,
+        "frameCount": 24,
+        "workflowId": "standard"
+      },
+      "note": "검끝의 시작→끝 방향을 명시한다. 루프 자동 복귀 때문에 공격이 약해지지 않도록 attack loop=false."
+    },
+    {
+      "id": "walk-in-place",
+      "label": "제자리 걷기",
+      "subjectType": "human",
+      "weaponClass": "any",
+      "reviewStatus": "draft-not-rendered",
+      "promptTemplate": "A continuous in-place walk by {identity}, facing {direction}, already moving at the beginning. Alternate both legs through contact, weight acceptance, passing and swing. The upper body counter-rotates gently against the hips. Preserve the original carried equipment and its grip, adapting the arm swing to the load. Maintain the same screen position and cadence, with delayed cloth and hair motion. Continue the gait through the ending at the matching phase without an opening or closing idle.",
+      "siteSettings": {
+        "animationType": "walk",
+        "loop": true,
+        "motionStrength": "normal",
+        "duration": 3,
+        "frameCount": 24,
+        "workflowId": "standard"
+      },
+      "note": "상반신을 고정해 다리만 걷게 만들지 않는다. 한쪽 다리 반복과 발 미끄러짐을 확인한다."
+    },
+    {
+      "id": "run-in-place",
+      "label": "제자리 달리기",
+      "subjectType": "human",
+      "weaponClass": "any",
+      "reviewStatus": "draft-not-rendered",
+      "promptTemplate": "A continuous in-place run by {identity}, facing {direction}, already running at the beginning. Alternate clear push-off, short flight and landing phases for both legs. Use a modest forward lean and coordinated hip and shoulder counter-rotation. Adapt the arm drive to the original carried equipment and grip. Loose hair and cloth trail the motion. Keep the same screen location and cadence through the ending, with the same gait phase at the loop boundary and no finishing pose.",
+      "siteSettings": {
+        "animationType": "run",
+        "loop": true,
+        "motionStrength": "high",
+        "duration": 3,
+        "frameCount": 24,
+        "workflowId": "standard"
+      },
+      "note": "신체 관절·상체 동작을 허용한다. 총을 든 채 자유로운 양팔 스윙을 요구하지 않는다."
+    },
+    {
+      "id": "small-hit",
+      "label": "작은 피격 반응",
+      "subjectType": "human",
+      "weaponClass": "any",
+      "reviewStatus": "draft-not-rendered",
+      "promptTemplate": "One brief hit reaction by {identity} from an unseen impact arriving from {direction}. The upper body recoils slightly away from the impact, elbows tighten and one supporting knee yields to receive it. Retain the original equipment in the same hands. Regain balance and settle back into the ready stance. Hair and loose cloth follow with a short delay. Keep the reaction readable and compact.",
+      "siteSettings": {
+        "animationType": "hit",
+        "loop": false,
+        "motionStrength": "normal",
+        "duration": 3,
+        "frameCount": 24,
+        "workflowId": "standard"
+      },
+      "note": "공격자·상처·혈흔은 기본으로 추가하지 않는다. 방향은 맞는 쪽을 뜻한다."
+    },
+    {
+      "id": "cast-pulse",
+      "label": "짧은 스킬 발동",
+      "subjectType": "human",
+      "weaponClass": "none-or-reference-emitter",
+      "reviewStatus": "draft-not-rendered",
+      "promptTemplate": "One controlled skill release by {identity} toward {direction}. Use only the casting hand or emitter specified in the character reference and notes. Shift weight into a stable stance, gather a small local {effect_color} glow at that point, then release one compact pulse forward. The arm, shoulder and hips participate in the gesture; the face and original equipment stay readable. Let the pulse and glow fade, then settle into the original ready stance.",
+      "siteSettings": {
+        "animationType": "cast",
+        "loop": false,
+        "motionStrength": "normal",
+        "duration": 3,
+        "frameCount": 24,
+        "workflowId": "standard"
+      },
+      "note": "장비와 능력 발원점을 모르면 물어본다. 팔·지팡이·발사구를 새로 만들지 않는다."
+    }
+  ]
+}

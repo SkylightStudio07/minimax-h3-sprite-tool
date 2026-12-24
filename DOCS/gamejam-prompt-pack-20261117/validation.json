@@ -1,0 +1,13 @@
+{
+  "presetCount": 11,
+  "jsonParses": true,
+  "variablesResolve": true,
+  "promptsWithin3800Characters": true,
+  "loopRulesPass": true,
+  "builderPerformsGeneration": false,
+  "siteLinked": true,
+  "renderedSmokePresetIds": [
+    "quiet-idle"
+  ],
+  "presetQualityApproved": false
+}
