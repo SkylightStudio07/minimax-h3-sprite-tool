@@ -66,6 +66,10 @@
   #info { color: var(--dim); font-size: 12px; margin-top: 6px; }
   .hint { color: var(--dim); font-size: 12px; margin: 6px 0 0; }
   #templates { display: grid; grid-template-columns: repeat(3, 1fr); }
+  /* Sprite Lab: published rigs hide the file picker; embed mode shows only the character. */
+  .hosted #loadBox { display: none; }
+  html:has(.embed), .embed, .embed #stage { background: transparent !important; }
+  .embed aside, .embed #status, .embed #empty, .embed #loading, .embed #overlay { display: none; }
   @media (max-width: 720px) {
     body { flex-direction: column; }
     aside { width: auto; max-height: 45%; border-left: 0; border-top: 1px solid var(--line); }
@@ -94,12 +98,14 @@
     <p class="hint" data-i18n="templatesHint"></p>
   </div>
 
+  <div id="loadBox">
   <h2 data-i18n="load">Load</h2>
   <div class="row">
     <label class="filebtn primary"><span data-i18n="openFolder">Open folder</span><input id="pickFolder" type="file" webkitdirectory multiple></label>
     <label class="filebtn"><span data-i18n="openZip">Open ZIP</span><input id="pickZip" type="file" accept=".zip"></label>
   </div>
   <div id="info"></div>
+  </div>
 
   <h2 data-i18n="gestures">Gestures</h2>
   <div class="row">

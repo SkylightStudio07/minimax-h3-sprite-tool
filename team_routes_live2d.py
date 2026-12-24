@@ -4,6 +4,7 @@ import html as html_lib
 import json
 from flask import jsonify
 import os
+import re
 from flask import request
 import rigging_engine as rigging
 import secrets
@@ -17,6 +18,18 @@ def register(app, *, ROOT, auth, db, payload, public_live2d_lock, public_live2d_
     def get_public_live2d(token):
         with db() as con:
             return con.execute('SELECT * FROM public_live2d WHERE token=? AND revoked IS NULL',(token,)).fetchone()
+
+    def rig_file(token,name):
+        # Rigs published from a folder have no job or PSD; vendor/rig-viewer plays their layers.
+        target=(public_live2d_root/token/'rig'/name).resolve()
+        return target if target.is_relative_to((public_live2d_root/token/'rig').resolve()) and target.is_file() else None
+
+    @app.post('/api/admin/public-live2d/<token>/unpublish')
+    @auth(admin=True)
+    def unpublish_public_live2d(token):
+        if not get_public_live2d(token):return jsonify(error='공개 중인 Live2D가 없습니다.'),409
+        with db() as con:con.execute('UPDATE public_live2d SET revoked=?,updated=? WHERE token=?',(time.time(),time.time(),token))
+        return jsonify(ok=True)
 
     @app.post('/api/jobs/<jid>/public-live2d')
     @auth(admin=True)
@@ -69,13 +82,14 @@ def register(app, *, ROOT, auth, db, payload, public_live2d_lock, public_live2d_
     @auth(admin=True)
     def admin_public_live2d():
         with db() as con:
-            rows=con.execute('''SELECT p.*,u.name AS owner FROM public_live2d p JOIN jobs j ON j.id=p.job_id
+            rows=con.execute('''SELECT p.*,u.name AS owner FROM public_live2d p LEFT JOIN jobs j ON j.id=p.job_id
                                 LEFT JOIN users u ON u.id=j.user_id WHERE p.revoked IS NULL ORDER BY p.updated DESC''').fetchall()
         def same(a,b):
             if not a.is_file() or not b.is_file() or a.stat().st_size!=b.stat().st_size: return False
             return hashlib.sha256(a.read_bytes()).digest()==hashlib.sha256(b.read_bytes()).digest()
+        # A deleted job leaves its row behind already revoked, so a missing job here means a folder rig.
         return jsonify(items=[dict(public_live2d_payload(row),jobId=row['job_id'],owner=row['owner'],
-                                   stale=not same(rigging.RESULT_ROOT/row['job_id']/'character.psd',public_live2d_root/row['token']/'character.psd'))
+                                   stale=bool(row['job_id']) and not same(rigging.RESULT_ROOT/row['job_id']/'character.psd',public_live2d_root/row['token']/'character.psd'))
                               for row in rows])
 
     @app.get('/api/public-live2d')
@@ -101,11 +115,29 @@ def register(app, *, ROOT, auth, db, payload, public_live2d_lock, public_live2d_
 
     @app.get('/live2d/<token>/player')
     def public_live2d_player(token):
-        if not get_public_live2d(token):return '공개가 종료되었거나 존재하지 않는 Live2D입니다.',404
+        row=get_public_live2d(token)
+        if not row:return '공개가 종료되었거나 존재하지 않는 Live2D입니다.',404
+        if rig_file(token,'manifest.json'):
+            settings=public_live2d_root/token/'viewer.json'
+            config=json.dumps(dict(url=f'/live2d/{token}/rig/',label=row['title'],
+                                   settings=json.loads(settings.read_text(encoding='utf-8')) if settings.is_file() else {})).replace('<','\\u003c')
+            html=(ROOT/'vendor'/'rig-viewer'/'index.html').read_text(encoding='utf-8').replace('<html lang="en">','<html lang="ko">',1)
+            return html.replace('<script src="viewer.js"></script>',f'<script>window.SPRITE_LAB_RIG={config}</script><script src="/live2d-viewer.js"></script>',1)
         html=(ROOT/'vendor'/'Anime2.5DRig'/'index.html').read_text(encoding='utf-8')
         html=html.replace('<head>','<head><base href="/shared-rig-player/">',1)
         model_url=f'/live2d/{token}/character.psd'
         return html.replace('<script src="lib/app.js"></script>',f'<script>window.SHARED_MODEL_URL={json.dumps(model_url)}</script><script src="lib/app.js"></script>',1)
+
+    @app.get('/live2d-viewer.js')
+    def public_live2d_viewer():
+        return send_file(ROOT/'vendor'/'rig-viewer'/'viewer.js',mimetype='text/javascript',conditional=True,max_age=0)
+
+    @app.get('/live2d/<token>/rig/<path:filename>')
+    def public_live2d_rig(token,filename):
+        allowed=re.fullmatch(r'manifest\.json|rig-v2\.json|(layers|expressions)/[A-Za-z0-9_-]{1,80}\.png',filename)
+        target=rig_file(token,filename) if allowed and get_public_live2d(token) else None
+        if not target:return jsonify(error='공개 파일을 찾을 수 없습니다.'),404
+        return send_file(target,conditional=True,max_age=3600)
 
     @app.get('/live2d/<token>/<filename>')
     def public_live2d_asset(token,filename):

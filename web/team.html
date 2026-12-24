@@ -253,6 +253,7 @@ body.creation-route .crumb b { font-weight: 700; }
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
   <symbol id="i-brush" viewBox="0 0 24 24"><path d="m14.622 17.897-10.68-2.913M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z"/><path d="M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></symbol>
   <symbol id="i-unity" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M12 22V12M3 7l9 5 9-5"/></symbol>
 </svg>
 
@@ -324,7 +325,7 @@ body.creation-route .crumb b { font-weight: 700; }
       <div class="l-char-info" data-reveal style="--reveal-delay:1">
         <span class="l-eyebrow">공개 Live2D</span>
         <h3 id="charName"></h3>
-        <p>이미지 한 장을 Sprite Lab에서 레이어로 나누고 표정과 움직임을 붙였습니다. 로그인 없이 직접 움직이고 조절해 볼 수 있어요.</p>
+        <p>이미지 한 장을 레이어로 나누고 표정과 움직임을 붙였습니다. 로그인 없이 직접 움직이고 조절해 볼 수 있어요.</p>
         <span class="ui-small ui-text-3" id="charUpdated"></span>
         <div class="ui-row"><a class="ui-btn ui-btn--primary" id="charLink" href="live2d" target="_blank" rel="noopener"><svg class="ui-icon"><use href="#i-external"/></svg>직접 움직여 보기</a><a class="ui-btn ui-btn--ghost" href="live2d">전체 목록</a></div>
         <div class="l-char-thumbs" id="charThumbs" aria-label="공개 캐릭터 선택"></div>
@@ -400,6 +401,7 @@ body.creation-route .crumb b { font-weight: 700; }
       <a class="ui-nav__item" href="sprite-viewer"><span class="ui-nav__icon"><svg class="ui-icon"><use href="#i-eye"/></svg></span>스프라이트 뷰어</a>
       <a class="ui-nav__item" href="#/my" data-route="my" data-pane="my"><span class="ui-nav__icon"><svg class="ui-icon"><use href="#i-folder"/></svg></span>내 작업<span class="ui-nav__count" id="myCount"></span></a>
       <a class="ui-nav__item" href="#/gallery" data-route="gallery" data-pane="gallery"><span class="ui-nav__icon"><svg class="ui-icon"><use href="#i-gallery"/></svg></span>팀 갤러리</a>
+      <a class="ui-nav__item" href="#/showcase" data-route="showcase" data-pane="showcase"><span class="ui-nav__icon"><svg class="ui-icon"><use href="#i-star"/></svg></span>쇼케이스</a>
       <a class="ui-nav__item" href="#/queue" data-route="queue" data-pane="queue"><span class="ui-nav__icon"><svg class="ui-icon"><use href="#i-queue"/></svg></span>팀 대기열<span class="ui-nav__count ui-nav__count--muted" id="queueCount"></span></a>
       <div class="ui-nav__label">도움</div>
       <a class="ui-nav__item" href="#/guide" data-route="guide" data-pane="guide"><span class="ui-nav__icon"><svg class="ui-icon"><use href="#i-guide"/></svg></span>사용 가이드</a>
@@ -547,6 +549,19 @@ body.creation-route .crumb b { font-weight: 700; }
         <nav class="ui-pagination list-pager" id="galleryPager" aria-label="갤러리 페이지"></nav>
       </section>
 
+      <section class="pane" id="showcasePane" hidden>
+        <p id="showEmpty" class="empty" hidden>아직 쇼케이스에 올린 캐릭터가 없어요.</p>
+        <div class="show" id="showBody" hidden>
+          <div class="show-stage l-live" id="showStage"><img alt="" decoding="async"><iframe id="showPlayer" title="움직이는 쇼케이스 캐릭터" tabindex="-1" aria-hidden="true"></iframe></div>
+          <div class="show-side">
+            <h2 class="ui-h2" id="showName"></h2>
+            <p class="ui-text-2">마우스를 움직이면 눈과 고개가 따라와요. 표정, 몸짓, 뼈대는 크게 열어서 볼 수 있어요.</p>
+            <a class="ui-btn ui-btn--primary" id="showOpen" href="live2d" target="_blank" rel="noopener"><svg class="ui-icon"><use href="#i-external"/></svg>크게 열기</a>
+            <div class="show-list" id="showList" aria-label="캐릭터 선택"></div>
+          </div>
+        </div>
+      </section>
+
       <section class="pane" id="myPane" hidden>
         <div class="ui-tabs" role="tablist" id="myTabs" aria-label="내 작업 상태">
           <button type="button" role="tab" data-tab="done" aria-selected="true">완료<span class="tab-count" id="myDoneCount"></span></button>
@@ -685,7 +700,7 @@ body.creation-route .crumb b { font-weight: 700; }
 
 <script src="assets/image-next-actions.js"></script><script src="assets/image-face-refine.js"></script><script src="assets/results.js"></script>
 <script src="assets/account.js"></script><script src="assets/mcp-settings.js"></script><script src="assets/admin-public.js"></script>
-<script src="assets/landing.js"></script>
+<script src="assets/landing.js"></script><script src="assets/showcase.js"></script>
 <script>
 const $=id=>document.getElementById(id),base=new URL('./',location.href);let me=null,registering=false,setup=false,pane='home',route='home',backRoute='gallery',jobsSnapshot=[];
 const url=p=>new URL(p.replace(/^\//,''),base).href;
@@ -733,6 +748,7 @@ const ROUTES={
   'my':{pane:'my',group:'작업',icon:'folder',title:'내 작업',desc:'내가 만든 결과와 진행 중인 작업을 모아 봅니다.'},
   'my/settings':{pane:'settings',group:'내 계정',icon:'user',title:'계정 설정',desc:'이름과 비밀번호, 화면·알림 설정, 공유 링크를 관리합니다.'},
   'gallery':{pane:'gallery',group:'작업',icon:'gallery',title:'팀 갤러리',desc:'팀이 만든 스프라이트, 2D 리깅, BGM 결과를 모아 봅니다.'},
+  'showcase':{pane:'showcase',group:'작업',icon:'star',title:'쇼케이스',desc:'대표 캐릭터를 움직이는 모습으로 봅니다. 로그인하지 않은 방문자도 메인 페이지에서 볼 수 있어요.'},
   'queue':{pane:'queue',group:'작업',icon:'queue',title:'팀 대기열',desc:'등록한 순서대로 한 번에 하나씩 생성합니다. 대기 작업은 개인 최대 3개, 전체 최대 20개입니다.'},
   'guide':{pane:'guide',group:'도움',icon:'guide',title:'사용 가이드',desc:'처음 만드는 순서와 각 설정의 의미를 확인하세요.'},
   'admin/users':{pane:'admin',group:'관리',icon:'users',title:'계정 승인',desc:'가입 요청을 확인하고 워크스페이스 접근을 관리합니다.',admin:true},
@@ -740,7 +756,7 @@ const ROUTES={
 };
 const JOB_ROUTE={pane:'job',group:'작업',icon:'gallery',title:'결과 상세',desc:'',customHead:true};
 const ROUTE_ALIASES={generate:'create/sprite',rigging:'create/rig',music:'create/music',admin:'admin/users'};
-const PANES=['characters','home','image','generate','rigging','music','my','settings','queue','gallery','job','guide','admin','adminPublic'];
+const PANES=['characters','home','image','generate','rigging','music','my','settings','queue','gallery','showcase','job','guide','admin','adminPublic'];
 const routeInfo=name=>ROUTES[name]||JOB_ROUTE;
 /* #/path?query — the query only carries one-shot parameters such as ?from=<job> for "다시 만들기". */
 function parseHash(){const [path,query='']=decodeURIComponent(location.hash.replace(/^#\/?/,'')).split('?');return {path,params:new URLSearchParams(query)}}
@@ -753,7 +769,7 @@ function renderRoute(){
   const changed=next!==route;route=next;selectPane(routeInfo(next).pane);syncGuide(next);
   if(changed){window.scrollTo({top:0,behavior:'instant'});$('workspaceMain').focus({preventScroll:true})}
 }
-const GUIDE_FOR_ROUTE={home:'getting-started','create/image':'character-art',characters:'character-art','create/sprite':'sprite','create/rig':'rig-create','create/music':'music',my:'sharing',gallery:'sharing',queue:'queue-account','my/settings':'queue-account','admin/users':'queue-account','admin/public':'sharing'};
+const GUIDE_FOR_ROUTE={home:'getting-started','create/image':'character-art',characters:'character-art','create/sprite':'sprite','create/rig':'rig-create','create/music':'music',my:'sharing',gallery:'sharing',showcase:'sharing',queue:'queue-account','my/settings':'queue-account','admin/users':'queue-account','admin/public':'sharing'};
 function syncGuide(next){const help=document.getElementById('contextHelp');if(help)help.setAttribute('href','#/guide/'+(GUIDE_FOR_ROUTE[next]||(next.startsWith('jobs/')?'sharing':'getting-started')));if(next!=='guide')return;const section=(parseHash().path.split('/')[1]||'').replace(/[^a-z0-9-]/g,'');const frame=document.getElementById('guideFrame');const src='guide?embed=1'+(section?'#'+section:'');if(frame.getAttribute('src')!==src)frame.setAttribute('src',src)}
 window.addEventListener('hashchange',()=>{if(me)renderRoute()});
 function selectPane(p){
@@ -776,7 +792,7 @@ function selectPane(p){
     const cid=parseHash().params.get('character');if(cid){const frame=$(id),apply=()=>frame.contentWindow?.setCharacterContext?.(cid);if(frame.contentWindow?.setCharacterContext)apply();else frame.addEventListener('load',apply,{once:true});}
   }
   if(p==='characters'){const cid=parseHash().params.get('character');const target=url('character-studio'+(cid?'?character='+encodeURIComponent(cid):''));if($('characterFrame').src!==target)$('characterFrame').src=target;}
-  if(p==='home')loadHome();if(p==='gallery')loadGallery();if(p==='my')openMyWork();if(p==='settings')openSettings();if(p==='job')openJob(route.slice(5));
+  if(p==='home')loadHome();if(p==='gallery')loadGallery();if(p==='showcase')loadShowcase();if(p==='my')openMyWork();if(p==='settings')openSettings();if(p==='job')openJob(route.slice(5));
   if(p==='admin')refreshUsers();if(p==='adminPublic')loadAdminPublic();if(p==='queue')refresh();
 }
 /* "이 설정으로 다시 만들기": load the finished job's settings into the embedded create form. */

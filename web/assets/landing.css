@@ -39,6 +39,7 @@
 .l-live > iframe { opacity: 0; pointer-events: none; background: transparent; color-scheme: normal; }
 .l-live.is-live > iframe { opacity: 1; }
 .l-live.is-live > img { opacity: 0; }
+.l-stage > img, .l-stage > iframe { height: calc(100% - 60px); }  /* keep the feet above the caption */
 .l-stage > img { filter: drop-shadow(0 24px 32px rgba(0, 0, 0, .12)); }
 
 /* loading pill while the player parses the PSD */
@@ -165,4 +166,21 @@
 @media (max-width: 420px) {
   .l-hero-ctas .ui-btn { flex: 1; }
   .l-hero-stats { gap: var(--sp-4); }
+}
+
+/* ------------------------------------------ 쇼케이스 pane in the signed-in app */
+.show { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--sp-8); align-items: start; }
+.show[hidden] { display: none; }
+.show-stage { position: relative; height: clamp(420px, calc(100vh - 230px), 860px); overflow: hidden; border-radius: var(--r-xl); background: radial-gradient(70% 70% at 50% 60%, var(--primary-soft), var(--surface) 100%); }
+.show-stage .l-loading { bottom: var(--sp-6); }
+.show-side { display: grid; gap: var(--sp-4); justify-items: start; }
+.show-side p { word-break: keep-all; }
+.show-list { display: grid; gap: var(--sp-2); width: 100%; margin-top: var(--sp-2); }
+.show-pick { display: flex; align-items: center; gap: var(--sp-4); width: 100%; padding: var(--sp-2) var(--sp-3); border: 2px solid transparent; border-radius: var(--r-lg); background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.show-pick:hover { background: var(--surface-3); }
+.show-pick[aria-current="true"] { border-color: var(--primary); }
+.show-pick img { width: 56px; height: 72px; object-fit: contain; }
+@media (max-width: 900px) {
+  .show { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
+  .show-stage { height: 440px; }
 }

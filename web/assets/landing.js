@@ -22,7 +22,8 @@ function openAuth(mode){
 function closeLandingSheet(){$('landingSheet').hidden=true;$('landingMenu').setAttribute('aria-expanded','false')}
 
 /* ------------------------------------------------------------- live players */
-/* A preview image plus an iframe running /live2d/<token>/player?obs=1 inside `stage` (.l-live).
+/* Layered rigs run vendor/rig-viewer, which exposes window.rigViewer; PSD entries run the older player.
+ * A preview image plus an iframe running /live2d/<token>/player?obs=1 inside `stage` (.l-live).
  * The image shows until the player has parsed the PSD, then the two cross-fade. */
 function createLivePlayer(stage,frame){
   const loading=node('div',undefined,'l-loading'),bar=node('span',undefined,'l-loading-bar');
@@ -31,6 +32,7 @@ function createLivePlayer(stage,frame){
   const player={stage,frame,loading,token:null,request:0,paused:false,active:false,step:0,progress:0,lastStatus:'',timer:0};
   frame.addEventListener('load',()=>watchLivePlayer(player));
   livePlayers.push(player);
+  if(livePlayers.length===1)addEventListener('pointermove',event=>{if(event.pointerType!=='mouse')return;const first=!pendingPointer;pendingPointer=event;if(first)requestAnimationFrame(forwardPointer)},{passive:true});
   return player;
 }
 /* The player reports its stages (download, layers, decode, cleanup, rig) as #dropStatus text but no
@@ -65,6 +67,14 @@ function watchLivePlayer(player){
   const poll=()=>{
     if(request!==player.request||token!==player.token)return;
     let doc=null;try{doc=player.frame.contentDocument}catch(error){return}
+    const rig=player.frame.contentWindow?.rigViewer;  // layered rigs: vendor/rig-viewer reports real progress
+    if(rig){
+      if(rig.error){failLoad(player);return}
+      if(rig.total){clearInterval(player.timer);player.progress=Math.max(player.progress,10+85*rig.done/rig.total);player.loading.querySelector('.l-loading-label').textContent=`레이어 받는 중 ${rig.done}/${rig.total}`;drawLoad(player)}
+      if(rig.ready){player.progress=100;drawLoad(player);player.stage.classList.add('is-live');syncLivePause(player);return}
+      if(performance.now()-started<60000)setTimeout(poll,120);else failLoad(player);
+      return;
+    }
     const status=(doc?.getElementById('dropStatus')?.textContent||'').trim();
     if(/エラー|오류|에러/.test(status)){failLoad(player);return}
     if(status&&status!==player.lastStatus){if(player.lastStatus)setLoadStep(player,player.step+1);player.lastStatus=status}
@@ -91,7 +101,7 @@ function setLiveActive(player,active){player.active=active;syncLivePause(player)
 function syncLivePause(player){
   if(!player.stage.classList.contains('is-live'))return;
   const pause=!player.active;if(pause===player.paused)return;
-  try{player.frame.contentDocument.getElementById('btnPause')?.click();player.paused=pause}catch(error){}
+  try{const rig=player.frame.contentWindow.rigViewer;if(rig)rig.pause(pause);else player.frame.contentDocument.getElementById('btnPause')?.click();player.paused=pause}catch(error){}
 }
 function forwardPointer(){
   const event=pendingPointer;pendingPointer=null;if(!event)return;
@@ -99,10 +109,12 @@ function forwardPointer(){
   for(const player of livePlayers){
     if(!player.active||!player.stage.classList.contains('is-live'))continue;
     try{
-      const frame=player.frame,canvas=frame.contentDocument?.getElementById('cv');if(!canvas)continue;
-      const box=frame.getBoundingClientRect(),inner=canvas.getBoundingClientRect();
+      const frame=player.frame,rig=frame.contentWindow?.rigViewer,canvas=frame.contentDocument?.getElementById('cv');if(!rig&&!canvas)continue;
+      const box=frame.getBoundingClientRect();
       // Map the whole page onto the canvas so the gaze follows the cursor anywhere, but never past the edges.
       const nx=clamp((event.clientX-(box.left+box.width/2))/(innerWidth/2)),ny=clamp((event.clientY-(box.top+box.height*.35))/(innerHeight/2));
+      if(rig){rig.look(nx,ny);continue}
+      const inner=canvas.getBoundingClientRect();
       canvas.dispatchEvent(new frame.contentWindow.MouseEvent('mousemove',{clientX:inner.left+(nx+1)/2*inner.width,clientY:inner.top+(ny+1)/2*inner.height,bubbles:true}));
     }catch(error){/* player navigated away */}
   }
@@ -129,7 +141,6 @@ function bindLanding(){
   toolPlayer=createLivePlayer($('toolRigMedia'),$('toolRigPlayer'));
   new IntersectionObserver(([entry])=>setLiveActive(heroPlayer,entry.isIntersecting)).observe($('heroStage'));
   new IntersectionObserver(([entry])=>{rigCardVisible=entry.isIntersecting;syncToolPlayer()},{threshold:.4}).observe($('toolRigMedia'));
-  addEventListener('pointermove',event=>{if(event.pointerType!=='mouse')return;const first=!pendingPointer;pendingPointer=event;if(first)requestAnimationFrame(forwardPointer)},{passive:true});
   $('heroDots').addEventListener('click',event=>{const b=event.target.closest('button');if(b)setHeroCharacter(Number(b.dataset.index))});
 
 

@@ -63,6 +63,13 @@
     },
   };
   const query = new URLSearchParams(location.search);
+  // Sprite Lab: a published rig page sets { url, label, settings } here; ?obs=1 leaves only the character.
+  const hosted = window.SPRITE_LAB_RIG || null;
+  if (hosted) document.body.classList.add('hosted');
+  if (query.get('obs') === '1') document.body.classList.add('embed');
+  const player = { ready: false, error: '', done: 0, total: 0, paused: false, lookX: 0, lookY: 0,
+    pause(value) { player.paused = value; }, look(x, y) { player.lookX = x; player.lookY = y; } };
+  window.rigViewer = player;
   const lang = (query.get('lang') || navigator.language || 'en').toLowerCase().startsWith('ko') ? 'ko' : 'en';
   const T = TEXT[lang];
   document.documentElement.lang = lang;
@@ -401,6 +408,9 @@
   function animate(rig, t, dt) {
     const n = rig.named, a = rig.anim;
     for (const b of rig.bones) { b.px = b.localX; b.py = b.localY; b.rot = 0; b.sx = 1; b.sy = 1; }
+    const follow = 1 - Math.exp(-6 * dt);
+    a.lookX = (a.lookX || 0) + (player.lookX - (a.lookX || 0)) * follow;
+    a.lookY = (a.lookY || 0) + (player.lookY - (a.lookY || 0)) * follow;
 
     if (S.idleOn) {
       rig.hair.forEach((b, i) => { b.rot += Math.sin(t * S.hairSpeed + i * 0.73) * S.hairSway / (1 + i * 0.12); });
@@ -421,6 +431,9 @@
       if (n.chest) { n.chest.rot += sway - lean; n.chest.sx += S.breathing * breath * 0.35; n.chest.sy += S.breathing * breath; }
       if (n.neck) n.neck.rot += -sway * 0.55;
       if (n.head) n.head.rot += -Math.sin(phase + 0.35) * S.headFollow;
+      // Sprite Lab: the head leans a little toward the pointer.
+      if (n.head) n.head.rot -= a.lookX * 2.5;
+      if (n.neck) n.neck.rot -= a.lookX * 0.8;
       const skirt = Math.sin(phase * 0.92 + 1.1);
       if (n.skirt_c) n.skirt_c.rot += skirt * 0.55;
       if (n.skirt_l) n.skirt_l.rot += skirt * 0.85;
@@ -571,9 +584,11 @@
     // skin every layer
     for (const d of rig.drawables) {
       const squash = d.kind === 'expression' && d.squash !== undefined ? d.squash : 1;
+      // Sprite Lab: irises slide a few pixels inside the eye white, scaled by the iris so they stay inside.
+      const gaze = d.kind === 'part' && d.id.startsWith('irides') && d.image ? d.image.width * 0.1 : 0;
       for (let v = 0; v < d.rest.length / 2; v++) {
-        const x = d.rest[v * 2];
-        const y = squash === 1 ? d.rest[v * 2 + 1] : d.centerY + (d.rest[v * 2 + 1] - d.centerY) * squash;
+        const x = d.rest[v * 2] + a.lookX * gaze;
+        const y = (squash === 1 ? d.rest[v * 2 + 1] : d.centerY + (d.rest[v * 2 + 1] - d.centerY) * squash) - a.lookY * gaze * 0.5;
         const m0 = rig.bones[d.boneIndex[v * 2]].skin, w0 = d.boneWeight[v * 2];
         const m1 = rig.bones[d.boneIndex[v * 2 + 1]].skin, w1 = d.boneWeight[v * 2 + 1];
         d.out[v * 2] = w0 * (m0[0] * x + m0[2] * y + m0[4]) + w1 * (m1[0] * x + m1[2] * y + m1[4]);
@@ -734,7 +749,10 @@
   // ---------------------------------------------------------------- loop
   const frozenTime = query.has('t') ? +query.get('t') : null;
   let startMs = performance.now(), lastTime = 0;
+  let pausedAt = 0;
   function frame(nowMs) {
+    if (player.paused) { pausedAt = pausedAt || nowMs; requestAnimationFrame(frame); return; }
+    if (pausedAt) { startMs += nowMs - pausedAt; pausedAt = 0; }
     if (rig) {
       const t = frozenTime !== null ? frozenTime : (nowMs - startMs) / 1000;
       const dt = frozenTime !== null ? 0 : Math.min(0.1, Math.max(0, t - lastTime));
@@ -761,6 +779,7 @@
   // readText(path) and readImage(path) read one file of the rig folder
   // Loading overlay: the name of what is being read and a bar that fills as its files arrive.
   function showLoading(label, done, total) {
+    player.done = done || 0; player.total = total || 0;
     $('loading').hidden = false;
     $('empty').style.visibility = 'hidden'; // the drop hint would show through the dimmed stage
     $('loadingName').textContent = label ? T.loading.replace('…', '') + ' · ' + label : T.loading;
@@ -799,8 +818,10 @@
       applyQueryState();
       hideLoading();
       window.rigViewerReady = true;
+      player.ready = true;
     } catch (error) {
       console.error(error);
+      player.error = error.message || String(error);
       if (token === loadToken) { hideLoading(); setStatus(error.message || String(error), true); }
     }
   }
@@ -997,6 +1018,10 @@
     stage.setPointerCapture(event.pointerId);
   });
   stage.addEventListener('pointermove', (event) => {
+    if (hosted && event.pointerType === 'mouse') {
+      const box = stage.getBoundingClientRect();
+      player.look((event.clientX - box.left) / box.width * 2 - 1, (event.clientY - box.top) / box.height * 2 - 0.6);
+    }
     if (!dragging) return;
     view.panX = dragging.panX + event.clientX - dragging.x;
     view.panY = dragging.panY + event.clientY - dragging.y;
@@ -1020,7 +1045,8 @@
   if (query.get('mesh') === '1') { show.mesh = true; $('showMesh').checked = true; }
   if (query.has('bg')) { const button = document.querySelector('[data-bg="' + query.get('bg') + '"]'); if (button) button.click(); }
   resize();
-  if (query.has('rig')) loadFromUrl(query.get('rig'));
+  if (hosted) { templateSettings = hosted.settings || null; setSliders(templateSettings); loadFromUrl(hosted.url, hosted.label); }
+  else if (query.has('rig')) loadFromUrl(query.get('rig'));
   else if (query.has('zip')) {
     const url = query.get('zip');
     showLoading(url.split('/').pop());
@@ -1028,7 +1054,7 @@
       .then((blob) => openZip(new File([blob], url.split('/').pop() || 'rig.zip')))
       .catch((error) => { hideLoading(); setStatus(error.message || String(error), true); });
   }
-  if (location.protocol.startsWith('http'))
+  if (!hosted && location.protocol.startsWith('http'))
     fetch('templates/index.json').then((r) => (r.ok ? r.json() : [])).then((list) => {
       if (!Array.isArray(list) || list.length === 0) return;
       showTemplates(list);
