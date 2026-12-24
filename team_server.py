@@ -52,6 +52,7 @@ import image_engine
 import image_caption
 import image_face_refine
 import asset_types
+import sprite_mcp_access
 
 TERMINAL = ('complete', 'error', 'cancelled')
 
@@ -61,6 +62,7 @@ def unity_importer_archive():
     mappings = {
         ROOT/'unity-bridge'/'package.json': 'package.json',
         ROOT/'unity-bridge'/'README.md': 'README.md',
+        ROOT/'unity-bridge'/'LICENSE.md': 'LICENSE.md',
         ROOT/'unity-bridge'/'Runtime'/'SpriteLab.Unity.Runtime.asmdef': 'Runtime/SpriteLab.Unity.Runtime.asmdef',
         ROOT/'unity-v2'/'Runtime'/'RiggingV2Portrait.cs': 'Runtime/RiggingV2Portrait.cs',
         ROOT/'unity-bridge'/'Editor'/'SpriteLab.Unity.Editor.asmdef': 'Editor/SpriteLab.Unity.Editor.asmdef',
@@ -131,6 +133,8 @@ def create_app(data_dir=None, runner=None, rigging_runner=None, music_runner=Non
         """)
         con.execute("UPDATE jobs SET state='error',result=? WHERE state NOT IN ('queued','complete','error','cancelled')",
                     (json.dumps({'message':'서버 재시작으로 중단됨. 다시 요청하세요.'}),))
+    mcp_access=sprite_mcp_access.setup(app,db,ROOT,engine)
+    app.extensions['sprite_mcp_access']=mcp_access
     setup_file = data / 'admin-setup-code.txt'
     with db() as con:
         first = con.execute("SELECT 1 FROM users WHERE role='admin'").fetchone() is None
@@ -139,7 +143,7 @@ def create_app(data_dir=None, runner=None, rigging_runner=None, music_runner=Non
 
     @app.before_request
     def guard_request():
-        if request.method == 'POST':
+        if request.method == 'POST' and request.path!='/mcp':
             if request.headers.get('X-Sprite-Request') != '1' or not request.is_json:
                 return jsonify(error='잘못된 요청 출처 또는 형식입니다.'), 403
 
@@ -166,6 +170,10 @@ def create_app(data_dir=None, runner=None, rigging_runner=None, music_runner=Non
         def decorate(fn):
             @functools.wraps(fn)
             def wrapped(*args, **kwargs):
+                if request.headers.get('Authorization'):
+                    failure=mcp_access['authenticate']()
+                    if failure is not None:return failure
+                    return fn(*args, **kwargs)
                 with db() as con:
                     u = con.execute('SELECT * FROM users WHERE id=?',(session.get('uid'),)).fetchone()
                 if not u or u['state'] != 'approved':
@@ -179,6 +187,8 @@ def create_app(data_dir=None, runner=None, rigging_runner=None, music_runner=Non
                 return fn(*args, **kwargs)
             return wrapped
         return decorate
+
+    mcp_access['register'](auth)
 
     @app.errorhandler(ValueError)
     @app.errorhandler(TypeError)
@@ -464,6 +474,16 @@ def create_app(data_dir=None, runner=None, rigging_runner=None, music_runner=Non
     loop_editor.register(app,db,auth,data,payload,extraction_lock)
 
     stop=threading.Event()
+    def queued_status(jid,message,*,failed=False):
+        with db() as con:
+            row=con.execute("SELECT result FROM jobs WHERE id=? AND state='queued'",(jid,)).fetchone()
+            if not row:return
+            result=json.loads(row['result'] or '{}')
+            if result.get('message')==message and not failed:return
+            result['message']=message
+            con.execute("UPDATE jobs SET state=?,updated=?,result=? WHERE id=? AND state='queued'",
+                ('error' if failed else 'queued',time.time(),json.dumps(result),jid))
+
     def worker():
         while not stop.wait(0.5):
             with db() as con:
@@ -511,25 +531,62 @@ def create_app(data_dir=None, runner=None, rigging_runner=None, music_runner=Non
             elif job_type=='music' and music_runner is None:
                 if not music.status_payload()['ready']:
                     continue
-            elif job_type=='rigging' and rigging_runner is None:
+            elif job_type=='rigging' and rigging_runner is None and candidate_payload.get('separationBackend')!='gemini-layers':
                 try:
-                    q=rigging.requests.get(rigging.COMFY_URL+'/queue',timeout=3).json()
+                    # Check other processes sharing this GPU before booting a
+                    # cold rigging backend. Offline optional engines are fine.
+                    busy=False
+                    for address in (image_engine.COMFY_URL,image_engine.image_soya.URL):
+                        try:
+                            response=engine.requests.get(address+'/queue',timeout=3)
+                            response.raise_for_status();q=response.json()
+                            busy=busy or bool(q.get('queue_running') or q.get('queue_pending'))
+                        except engine.requests.RequestException:pass
+                    if busy:
+                        queued_status(candidate['id'],'다른 생성 작업이 끝나기를 기다리고 있어요.')
+                        continue
+                    if not rigging.comfy_ready():
+                        queued_status(candidate['id'],'리깅 엔진을 켜고 있어요. 처음 준비할 때는 최대 2분 정도 걸릴 수 있어요.')
+                        rigging.start_comfy()
+                    response=rigging.requests.get(rigging.COMFY_URL+'/queue',timeout=3)
+                    response.raise_for_status();q=response.json()
                     if q.get('queue_running') or q.get('queue_pending'):
+                        queued_status(candidate['id'],'앞선 리깅 작업이 끝나기를 기다리고 있어요.')
                         continue
                 except Exception:
+                    app.logger.exception('Rigging backend preparation failed for %s',candidate['id'])
+                    queued_status(candidate['id'],'리깅 엔진을 준비하지 못했어요. 서버 상태를 확인한 뒤 다시 시도해 주세요.',failed=True)
                     continue
             elif job_type=='video' and runner is None:
+                if not engine.LICENSE_MARKER.exists():
+                    queued_status(candidate['id'],'모션 모델의 이용 조건 확인이 필요해요. 관리자에게 문의해 주세요.',failed=True)
+                    continue
                 try:
-                    q=engine.requests.get(engine.COMFY_URL+'/queue',timeout=3).json()
+                    busy=False
+                    for address in (rigging.COMFY_URL,image_engine.image_soya.URL):
+                        try:
+                            response=engine.requests.get(address+'/queue',timeout=3)
+                            response.raise_for_status();q=response.json()
+                            busy=busy or bool(q.get('queue_running') or q.get('queue_pending'))
+                        except engine.requests.RequestException:pass
+                    if busy:
+                        queued_status(candidate['id'],'다른 생성 작업이 끝나기를 기다리고 있어요.')
+                        continue
+                    if not engine.comfy_online():
+                        queued_status(candidate['id'],'모션 엔진을 켜고 있어요. 처음 준비할 때는 최대 2분 정도 걸릴 수 있어요.')
+                        engine.start_comfy()
+                    response=engine.requests.get(engine.COMFY_URL+'/queue',timeout=3)
+                    response.raise_for_status();q=response.json()
                     if q.get('queue_running') or q.get('queue_pending'):
+                        queued_status(candidate['id'],'앞선 모션 작업이 끝나기를 기다리고 있어요.')
                         continue
                 except Exception:
-                    continue
-                if not engine.LICENSE_MARKER.exists():
+                    app.logger.exception('Motion backend preparation failed for %s',candidate['id'])
+                    queued_status(candidate['id'],'모션 엔진을 준비하지 못했어요. 서버 상태와 여유 메모리를 확인한 뒤 다시 시도해 주세요.',failed=True)
                     continue
             with db() as con:
                 con.execute('BEGIN IMMEDIATE')
-                row=con.execute("SELECT j.* FROM jobs j JOIN users u ON u.id=j.user_id WHERE j.state='queued' AND u.state='approved' ORDER BY j.created LIMIT 1").fetchone()
+                row=con.execute("SELECT j.* FROM jobs j JOIN users u ON u.id=j.user_id WHERE j.id=? AND j.state='queued' AND u.state='approved'",(candidate['id'],)).fetchone()
                 if not row:
                     continue
                 con.execute("UPDATE jobs SET state='starting' WHERE id=?",(row['id'],))
@@ -558,7 +615,10 @@ def create_app(data_dir=None, runner=None, rigging_runner=None, music_runner=Non
                     for key in ('imageData','maskData','eyeLeftMask','eyeRightMask','eyebrowLeftMask','eyebrowRightMask','mouthMask'):
                         p.pop(key,None)
                     con.execute('UPDATE jobs SET payload=? WHERE id=?',(json.dumps(p),jid))
-    app.start_worker=lambda: threading.Thread(target=worker,daemon=True).start()
+    def start_worker():
+        thread=threading.Thread(target=worker,daemon=True);thread.start()
+        return thread
+    app.start_worker=start_worker
     app.stop_worker=stop.set
     return app
 
@@ -595,6 +655,9 @@ if __name__=='__main__':
                 print('Soya engine not ready:',error,flush=True)
         threading.Thread(target=boot_soya_engine,daemon=True).start()
     app.start_worker()
+    if os.environ.get('SPRITE_MCP_DISABLED')!='1':
+        import sprite_mcp
+        sprite_mcp.start_background(app)
     print('Team Sprite Lab: http://127.0.0.1:7866',flush=True)
     print('First admin setup code: data/admin-setup-code.txt (local only)',flush=True)
     serve(app,host='127.0.0.1',port=int(os.environ.get('SPRITE_PORT','7866')),threads=6)

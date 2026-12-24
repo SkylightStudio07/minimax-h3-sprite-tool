@@ -46,6 +46,7 @@
   $('pixelOutput').checked=pixel;fire($('pixelOutput'),'change','input');updateResolution();sync();
  };
  $('combatEffect').addEventListener('change',sync);
+ document.addEventListener('sprite-motion-preset-applied',sync);
  for(const id of ['applySetting','applyChibiCombat'])$(id).addEventListener('click',sync);
  const recreate=window.applyRecreatePreset;
  window.applyRecreatePreset=s=>{const result=recreate(s);sync();return result};

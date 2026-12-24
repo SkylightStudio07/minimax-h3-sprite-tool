@@ -24,7 +24,7 @@ function openSettings(){
   bindAccount();
   $('profileName').value=me.name;$('profileUsername').textContent=me.username||'';$('profileRole').textContent=me.role==='admin'?'관리자':'팀원';
   $('pwUsername').value=me.username||'';
-  syncThemeChoice();syncNotifyChoice();loadAccountSummary();
+  syncThemeChoice();syncNotifyChoice();loadAccountSummary();window.loadMcpTokens?.();
 }
 
 function syncThemeChoice(){

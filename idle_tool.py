@@ -2,6 +2,7 @@ from __future__ import annotations
 import asset_types
 
 import base64
+from contextlib import contextmanager
 import io
 import json
 import mimetypes
@@ -59,6 +60,7 @@ SAMPLING_MODES = ("turbo-v4", "turbo", "quality")
 
 JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
+_COMFY_START_LOCK = threading.Lock()
 
 
 def turbo_v4_ready() -> bool:
@@ -76,9 +78,52 @@ def comfy_online() -> bool:
         return False
 
 
+@contextmanager
+def _comfy_start_lock():
+    # The desktop launcher and the site's lazy worker are separate processes.
+    with _COMFY_START_LOCK:
+        lock_path = ROOT / 'data' / 'motion-start.lock'
+        lock_path.parent.mkdir(exist_ok=True)
+        with lock_path.open('a+b') as lock:
+            if os.name == 'nt':
+                import msvcrt
+                deadline = time.monotonic() + 150
+                while True:
+                    try:
+                        lock.seek(0)
+                        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                        break
+                    except OSError:
+                        if time.monotonic() >= deadline:
+                            raise TimeoutError('모션 엔진 시작 잠금 대기 시간이 초과됐습니다.')
+                        time.sleep(.25)
+                try:
+                    yield
+                finally:
+                    lock.seek(0)
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                try:
+                    yield
+                finally:
+                    fcntl.flock(lock, fcntl.LOCK_UN)
+
+
 def start_comfy() -> subprocess.Popen | None:
+    with _comfy_start_lock():
+        return _start_comfy()
+
+
+def _start_comfy() -> subprocess.Popen | None:
     if comfy_online():
         return None
+    import psutil
+    if psutil.virtual_memory().available < 2 * 1024**3:
+        raise RuntimeError('여유 메모리가 2GB 미만입니다. 사용하지 않는 앱을 닫은 뒤 다시 시도해 주세요.')
+    if not PYTHON.is_file() or not (COMFY_ROOT / 'main.py').is_file():
+        raise FileNotFoundError('모션 엔진 실행 파일을 찾을 수 없습니다.')
     LOG_ROOT.mkdir(parents=True, exist_ok=True)
     COMFY_OUTPUT.mkdir(parents=True, exist_ok=True)
     stdout = (LOG_ROOT / "comfy.stdout.log").open("a", encoding="utf-8")
@@ -99,12 +144,16 @@ def start_comfy() -> subprocess.Popen | None:
         stderr=stderr,
         creationflags=creationflags,
     )
-    for _ in range(120):
+    stdout.close()
+    stderr.close()
+    deadline = time.monotonic() + 120
+    while time.monotonic() < deadline:
         if comfy_online():
             return process
         if process.poll() is not None:
             raise RuntimeError(f"ComfyUI exited. Check {LOG_ROOT / 'comfy.stderr.log'}")
         time.sleep(1)
+    process.terminate()
     raise TimeoutError("ComfyUI did not become ready within 120 seconds.")
 
 
@@ -730,6 +779,8 @@ def run_job(job_id: str, payload: dict) -> None:
                                                  backdrop=(0, 255, 0) if green_key else (128, 128, 128))
         result_dir = RESULT_ROOT / job_id
         result_dir.mkdir(parents=True, exist_ok=True)
+        # Preserve the exact uploaded source as well as the prepared canvas for future MCP reuse.
+        (result_dir / "reference_source.png").write_bytes(base64.b64decode(encoded, validate=True))
         (result_dir / "reference_prepared.png").write_bytes(prepared_bytes)
         image_name = upload_image(prepared_bytes, payload.get("filename", "reference.png"))
         seed = int(payload.get("seed") or random.randrange(0, 2**63))

@@ -11,9 +11,12 @@ import secrets
 import shutil
 import subprocess
 import time
+import threading
 
 from PIL import Image
 import requests
+
+import rigging_gemini
 
 
 ROOT = Path(__file__).resolve().parent
@@ -57,6 +60,7 @@ QWEN_PRESERVE_PROMPT = (
     "and return the complete character on transparent alpha. Do not add, remove, redesign, "
     "simplify, rotate, crop or reinterpret any character part."
 )
+_START_LOCK = threading.Lock()
 
 
 def _model_path(repo_id: str) -> Path:
@@ -92,6 +96,13 @@ def status_payload() -> dict:
 
 
 def start_comfy() -> subprocess.Popen | None:
+    # Startup can be requested by the site boot thread and the queued-job worker.
+    # Only one caller launches; later callers recheck readiness under the lock.
+    with _START_LOCK:
+        return _start_comfy()
+
+
+def _start_comfy() -> subprocess.Popen | None:
     if comfy_ready():
         return None
     missing = [
@@ -126,7 +137,8 @@ def start_comfy() -> subprocess.Popen | None:
         cwd=COMFY_ROOT,
         creationflags=creationflags,
     )
-    for _ in range(120):
+    deadline = time.monotonic() + 120
+    while time.monotonic() < deadline:
         if comfy_ready():
             return process
         if process.poll() is not None:
@@ -358,21 +370,25 @@ def run_job(job_id: str, payload: dict) -> None:
             qwen_source = INPUT_ROOT / f"rigging_{job_id}_qwen21.png"
             shutil.copy2(qwen_output, qwen_source)
             separation_source = qwen_source
-        update_job(job_id, state="separating", message="See-through가 얼굴·눈·입·머리카락 레이어를 분리하는 중")
-        response = requests.post(
-            f"{COMFY_URL}/prompt",
-            json={"prompt": workflow(separation_source.name, prefix, resolution, steps, seed)},
-            timeout=60,
-        )
-        response.raise_for_status()
-        prompt_id = response.json()["prompt_id"]
-        update_job(job_id, state="separating", message="레이어와 깊이 정보를 생성하는 중", promptId=prompt_id)
-        record = _wait_for_prompt(prompt_id)
+        record, gemini = {}, None
+        if separation_backend == rigging_gemini.BACKEND:
+            gemini = rigging_gemini.separate(job_id, source, lambda **changes: update_job(job_id, state="separating", **changes))
+        else:
+            update_job(job_id, state="separating", message="See-through가 얼굴·눈·입·머리카락 레이어를 분리하는 중")
+            response = requests.post(
+                f"{COMFY_URL}/prompt",
+                json={"prompt": workflow(separation_source.name, prefix, resolution, steps, seed)},
+                timeout=60,
+            )
+            response.raise_for_status()
+            prompt_id = response.json()["prompt_id"]
+            update_job(job_id, state="separating", message="레이어와 깊이 정보를 생성하는 중", promptId=prompt_id)
+            record = _wait_for_prompt(prompt_id)
 
         update_job(job_id, state="packing", message="PSD와 Unity PNG 패키지를 만드는 중")
         result_dir = RESULT_ROOT / job_id
         result_dir.mkdir(parents=True, exist_ok=True)
-        layers_json = _latest_layers(prefix)
+        layers_json = gemini["layers"] if gemini else _latest_layers(prefix)
         package_command = [
                 str(PYTHON),
                 str(PACKAGER),
@@ -412,6 +428,9 @@ def run_job(job_id: str, payload: dict) -> None:
             preview_source = COMFY_OUTPUT / preview_records[-1]["filename"]
             if preview_source.is_file():
                 shutil.copy2(preview_source, result_dir / "preview.png")
+        if gemini:
+            shutil.copy2(gemini["preview"], result_dir / "preview.png")
+            rigging_gemini.apply_pose(result_dir / "manifest.json", gemini["pose"])
         manifest = json.loads((result_dir / "manifest.json").read_text(encoding="utf-8"))
         base = f"/outputs/rigging/{job_id}"
         result = {
@@ -434,6 +453,11 @@ def run_job(job_id: str, payload: dict) -> None:
             "manifest": base + "/manifest.json",
             "player": f"/rigging-player/index.html?model={base}/character.psd",
         }
+        if gemini:
+            result["warnings"] = [*gemini["warnings"], *manifest["warnings"]]
+            result["message"] = f"레이어 초안 생성 완료 · Gemini 이미지 {gemini['images']}장 · 이번 비용 약 ${gemini['usd']:.2f}"
+            if gemini["warnings"]:
+                result["qualityStatus"] = "needs_review"
         update_job(job_id, **result)
     except Exception as error:
         update_job(job_id, state="error", message=str(error))

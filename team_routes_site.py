@@ -22,8 +22,10 @@ import secrets
 from flask import send_file
 from flask import send_from_directory
 from flask import session
+import rigging_gemini
 import sprite_prompts
 import time
+import hashlib
 
 
 def register(app, *, GALLERY_PRIVATE_KEYS, ROOT, auth, database, db, link_character_job, payload, poster_lock,
@@ -145,6 +147,14 @@ def register(app, *, GALLERY_PRIVATE_KEYS, ROOT, auth, database, db, link_charac
         response.headers['Cache-Control']='no-store, no-cache, must-revalidate, max-age=0'
         return response
 
+    @app.get('/rig-viewer/<path:filename>')
+    @auth()
+    def rig_viewer(filename):
+        # Plays a V2 package in the browser with the same idle motion as the Unity importer.
+        if filename not in ('index.html','viewer.js'):
+            return jsonify(error='파일을 찾을 수 없습니다.'),404
+        return send_from_directory(ROOT / 'vendor' / 'rig-viewer',filename,conditional=False,max_age=0)
+
     @app.post('/api/shares/<token>/revoke')
     @auth()
     def revoke_share(token):
@@ -163,7 +173,7 @@ def register(app, *, GALLERY_PRIVATE_KEYS, ROOT, auth, database, db, link_charac
     @auth()
     def status():
         s = engine.status_payload()
-        rs = rigging.status_payload()
+        rs = rigging.status_payload() | {'geminiLayers': rigging_gemini.status_payload(request.team_user['role'])}
         ms = music.status_payload() | {'gemini': music_prompts.status_payload()}
         return jsonify(**{k:s[k] for k in ('comfy','modelsReady','licenseConfirmed','turboV4')}, spriteWorkflows=s.get('spriteWorkflows',[]), spriteBackground=engine.image_background.status(), rigging=rs, music=ms)
 
@@ -333,15 +343,26 @@ def register(app, *, GALLERY_PRIVATE_KEYS, ROOT, auth, database, db, link_charac
             raise ValueError('유효한 24MP 이하 이미지를 선택하세요.')
         p['width'],p['height'],p['filename']=w,h,'reference.png'
         p['workflowId']=engine.sprite_workflows.validate(p,engine.COMFY_ROOT)
+        mcp_key=getattr(request,'mcp_token',None)
+        request_id=request.headers.get('Idempotency-Key','') if mcp_key else ''
+        if mcp_key and not re.fullmatch(r'[A-Za-z0-9_-]{8,100}',request_id):
+            raise ValueError('MCP 생성은 8~100자 고유 request_id가 필요합니다.')
+        fingerprint=hashlib.sha256(json.dumps(p,sort_keys=True,separators=(',',':')).encode()).hexdigest()
         jid=secrets.token_hex(16)
         with db() as con:
             con.execute('BEGIN IMMEDIATE')
+            if mcp_key:
+                previous=con.execute('SELECT fingerprint,job_id FROM mcp_requests WHERE user_id=? AND request_id=?',(request.team_user['id'],request_id)).fetchone()
+                if previous:
+                    if previous['fingerprint']!=fingerprint:return jsonify(error='같은 request_id에 다른 설정을 보냈습니다. 새 ID를 사용하세요.'),409
+                    return jsonify(jobId=previous['job_id'],reused=True),200
             active=con.execute("SELECT count(*) FROM jobs WHERE state NOT IN ('complete','error','cancelled')").fetchone()[0]
             mine=con.execute("SELECT count(*) FROM jobs WHERE user_id=? AND state NOT IN ('complete','error','cancelled')",(request.team_user['id'],)).fetchone()[0]
             if active>=20 or mine>=3:
                 return jsonify(error='전체 20개 또는 개인 3개 대기 한도에 도달했습니다.'),429
             con.execute('INSERT INTO jobs VALUES(?,?,?,?,?,?,?)',
                         (jid,request.team_user['id'],'queued',time.time(),time.time(),json.dumps(p),json.dumps({'message':'대기 중'})))
+            if mcp_key:con.execute('INSERT INTO mcp_requests VALUES(?,?,?,?,?)',(request.team_user['id'],request_id,fingerprint,jid,time.time()))
             link_character_job(con,jid)
         return jsonify(jobId=jid),202
 
@@ -417,10 +438,17 @@ def register(app, *, GALLERY_PRIVATE_KEYS, ROOT, auth, database, db, link_charac
             raise ValueError('지원하지 않는 리깅 모드입니다.')
         p['rigMode']=rig_mode
         separation_backend=p.get('separationBackend','standard')
-        if separation_backend not in ('standard','qwen21-experimental'):
+        if separation_backend not in ('standard','qwen21-experimental',rigging_gemini.BACKEND):
             raise ValueError('지원하지 않는 레이어 분리 엔진입니다.')
         if separation_backend=='qwen21-experimental' and not rigging.status_payload().get('qwen21Ready'):
             return jsonify(error='Qwen 2.1 실험 모델이 아직 설치되지 않았습니다.'),503
+        if separation_backend==rigging_gemini.BACKEND:
+            # Paid calls: the server owner turns this on and the person agrees to the cost each time.
+            gemini=rigging_gemini.status_payload(request.team_user['role'])
+            if not gemini['available']:
+                return jsonify(error=rigging_gemini.REASONS[gemini['reason']]),403 if gemini['reason'] in ('off','admin-only') else 503
+            if p.get('costAccepted') is not True:
+                raise ValueError('Gemini 이미지 비용을 확인하고 동의해 주세요.')
         p['separationBackend']=separation_backend
         def check_mask(key,label,required=True):
             value=p.get(key,'')
