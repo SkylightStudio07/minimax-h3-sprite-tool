@@ -21,6 +21,8 @@ namespace SpriteLab.UnityLink.Editor
         private static readonly string HeartbeatPath = Path.Combine(StateRoot, "heartbeat.txt");
         private static readonly string ConfigPath = Path.Combine(StateRoot, "config.txt");
         private static double nextHeartbeat;
+        // 이 프로젝트가 링크를 받도록 등록돼 있는지. 사용자가 Enable을 누른 프로젝트에서만 true가 된다
+        private static bool active;
         private static UnityWebRequest download;
         private static string downloadPath;
 
@@ -34,8 +36,12 @@ namespace SpriteLab.UnityLink.Editor
         {
             EditorApplication.update -= Tick;
             EditorApplication.update += Tick;
-            EditorApplication.delayCall -= EnsureBridgeInstalled;
-            EditorApplication.delayCall += EnsureBridgeInstalled;
+            // 패키지를 설치한 것만으로는 PC에 아무것도 쓰지 않는다. Enable을 누른 프로젝트에서만 링크를 받고,
+            // 그 프로젝트에서는 에디터 경로가 바뀌었을 수 있으니 등록 내용을 새로 고친다.
+            active = IsEnabledProject();
+            if (!active) return;
+            EditorApplication.delayCall -= RefreshBridge;
+            EditorApplication.delayCall += RefreshBridge;
             WriteHeartbeat();
             Debug.Log("Sprite Lab One-click Link receiver ready: " + StateRoot);
         }
@@ -47,6 +53,7 @@ namespace SpriteLab.UnityLink.Editor
             EditorUtility.DisplayDialog("Sprite Lab", "현재 원클릭 링크 설치는 Windows Unity Editor를 지원합니다.", "확인");
 #else
             InstallBridge();
+            active = true;
             EditorUtility.DisplayDialog("Sprite Lab", "이 프로젝트를 원클릭 가져오기 대상으로 등록했습니다.\n이제 사이트의 ‘Unity에서 열기’를 사용할 수 있습니다.", "확인");
 #endif
         }
@@ -77,17 +84,17 @@ namespace SpriteLab.UnityLink.Editor
         }
 #endif
 
-        private static void EnsureBridgeInstalled()
+        private static void RefreshBridge()
         {
 #if UNITY_EDITOR_WIN
+            if (!active) return;
             try
             {
                 InstallBridge();
-                Debug.Log("Sprite Lab One-click Link bridge installed for this project (v2).");
             }
             catch (Exception error)
             {
-                Debug.LogWarning("Sprite Lab One-click Link bridge installation failed: " + error.Message);
+                Debug.LogWarning("Sprite Lab One-click Link bridge refresh failed: " + error.Message);
             }
 #endif
         }
@@ -98,13 +105,18 @@ namespace SpriteLab.UnityLink.Editor
 #if UNITY_EDITOR_WIN
             Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\" + Scheme, false);
 #endif
+            // 등록 정보도 지워야 다음에 에디터를 열 때 다시 등록되지 않는다
+            active = false;
+            TryDelete(ConfigPath);
+            TryDelete(HeartbeatPath);
             EditorUtility.DisplayDialog("Sprite Lab", "Sprite Lab 원클릭 링크 연결을 해제했습니다.", "확인");
         }
 
         private static void Tick()
         {
-            // The handler launches the configured project. An already-open editor with
-            // this package can immediately drain the queue without another menu step.
+            if (!active) return;
+            // The handler launches the configured project. An already-open editor of that
+            // project can immediately drain the queue without another menu step.
             if (EditorApplication.timeSinceStartup >= nextHeartbeat)
             {
                 nextHeartbeat = EditorApplication.timeSinceStartup + 2d;

@@ -69,8 +69,15 @@ def validate(config, manifest):
     return dict(schemaVersion=1, bones=ordered, bindings=copy.deepcopy(bindings), mesh=dict(columns=9, rows=9, maxInfluences=2))
 
 
+def is_tail(part):
+    # Whole words only: "tail", "tail_1", "fox tail" are tails, "eyelash_detail" is not.
+    return 'tail' in re.split(r'[_\s-]+', str(part.get('id', '')).lower())
+
+
 def influences(key, part, bones):
     name = str(part.get('id', '')).lower()
+    if is_tail(part):
+        return ['hips', 'hair_'+part['id'], 'hair_tip_'+part['id']]
     if key.startswith('expression:') or any(n in name for n in ('eye', 'iride', 'lash', 'brow', 'nose', 'mouth', 'face', 'headwear', 'ears')):
         return ['head']
     if 'hair' in name:
@@ -96,13 +103,22 @@ def default_config(manifest, rig):
         bone['x'], bone['y'] = min(width, max(0, bone['x'])), min(height, max(0, bone['y']))
     names = {b['name'] for b in bones}
     for key, part in records(manifest):
-        if key.startswith('part:') and 'hair' in part['id'].lower():
+        if key.startswith('part:') and ('hair' in part['id'].lower() or is_tail(part)):
             root, tip = 'hair_'+part['id'], 'hair_tip_'+part['id']
+            parent, x = 'head', part['left']+part['width']*.5
+            rx, ry, tx, ty = x, part['top']+part['height']*.2, x, part['top']+part['height']*.85
+            if is_tail(part):
+                # A tail swings from the spot nearest the hips toward the opposite end.
+                parent, hips = 'hips', next(b for b in bones if b['name'] == 'hips')
+                fx = min(.85, max(.15, (hips['x']-part['left'])/max(1, part['width'])))
+                fy = min(.85, max(.15, (hips['y']-part['top'])/max(1, part['height'])))
+                rx, ry = part['left']+part['width']*fx, part['top']+part['height']*fy
+                tx, ty = part['left']+part['width']*(1-fx), part['top']+part['height']*(1-fy)
             if root not in names:
-                bones.append(dict(name=root, parent='head', x=part['left']+part['width']*.5, y=part['top']+part['height']*.2))
+                bones.append(dict(name=root, parent=parent, x=rx, y=ry))
                 names.add(root)
             if tip not in names:
-                bones.append(dict(name=tip, parent=root, x=part['left']+part['width']*.5, y=part['top']+part['height']*.85))
+                bones.append(dict(name=tip, parent=root, x=tx, y=ty))
                 names.add(tip)
     bindings = {key: [n for n in influences(key, p, bones) if n in names] for key, p in records(manifest)}
     return validate(dict(schemaVersion=1, bones=bones, bindings=bindings), manifest)

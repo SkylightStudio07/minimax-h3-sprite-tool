@@ -21,6 +21,9 @@ namespace SpriteLab.RiggingV1
         [SerializeField] private SpriteRenderer[] closedEyes = new SpriteRenderer[0];
         [SerializeField] private SpriteRenderer mouthOpen;
         [SerializeField] private SpriteRenderer mouthClosed;
+        [Tooltip("웃는 눈(eye_smile) 레이어. 웃는 동안에는 뜬 눈·감은 눈 대신 이것만 보인다")]
+        [SerializeField] private SpriteRenderer[] smileEyes = new SpriteRenderer[0];
+        [SerializeField, Range(0f, 1f)] private float eyeSmileAmount;
 
         [Header("Automatic preview")]
         [SerializeField] private bool automaticBlink = true;
@@ -95,12 +98,15 @@ namespace SpriteLab.RiggingV1
             Transform body = null,
             ExpressionVariant[] expressionVariants = null,
             Transform[] depthLayers = null,
-            float[] depthShifts = null)
+            float[] depthShifts = null,
+            SpriteRenderer[] eyesSmile = null)
         {
             depthParts = depthLayers ?? new Transform[0];
             depthAmounts = depthShifts ?? new float[0];
             openEyes = eyesOpen ?? new SpriteRenderer[0];
             closedEyes = eyesClosed ?? new SpriteRenderer[0];
+            smileEyes = eyesSmile ?? new SpriteRenderer[0];
+            eyeSmileAmount = 0f;
             mouthOpen = openMouth;
             mouthClosed = closedMouth;
             hairParts = hair ?? new Transform[0];
@@ -280,10 +286,28 @@ namespace SpriteLab.RiggingV1
 
         public void SetEyeOpen(float amount)
         {
-            amount = Mathf.Clamp01(amount);
-            eyeOpenAmount = amount;
-            SetAlpha(openEyes, amount);
-            SetAlpha(closedEyes, 1f - amount);
+            eyeOpenAmount = Mathf.Clamp01(amount);
+            ApplyEyes();
+        }
+
+        // 0 = 평소 눈, 1 = 웃는 눈. 웃는 동안 깜빡임은 웃는 눈에 가려 보이지 않는다
+        public void SetEyeSmile(float amount)
+        {
+            eyeSmileAmount = Mathf.Clamp01(amount);
+            ApplyEyes();
+        }
+
+        private void ApplyEyes()
+        {
+            var smile = smileEyes.Length > 0 ? eyeSmileAmount : 0f;
+            SetAlpha(openEyes, eyeOpenAmount * (1f - smile));
+            SetAlpha(closedEyes, (1f - eyeOpenAmount) * (1f - smile));
+            SetAlpha(smileEyes, smile);
+        }
+
+        private void OnValidate()
+        {
+            if (Application.isPlaying) ApplyEyes();
         }
 
         // A recorded body clip can own bone motion while blink/lip sync continue.
@@ -292,12 +316,20 @@ namespace SpriteLab.RiggingV1
         public void SetMouthOpen(float amount)
         {
             mouthOpenAmount = Mathf.Clamp01(amount);
-            SetAlpha(mouthOpen, mouthOpenAmount);
-            SetAlpha(mouthClosed, 1f - mouthOpenAmount);
+            SetMouthShape(mouthOpenAmount, mouthOpenAmount);
+        }
+
+        // 벌린 입이 얼마나 보이는지(visibility)와 얼마나 벌어졌는지(openness)를 따로 정한다.
+        // 웃을 때 살짝 벌린 입: visibility 1, openness 작게 → 다문 입과 겹쳐 비치지 않고 낮게 벌어진 입만 보인다
+        public void SetMouthShape(float visibility, float openness)
+        {
+            visibility = Mathf.Clamp01(visibility);
+            SetAlpha(mouthOpen, visibility);
+            SetAlpha(mouthClosed, 1f - visibility);
             if (mouthOpen)
             {
                 var scale = mouthOpen.transform.localScale;
-                scale.y = Mathf.Lerp(0.35f, 1f, mouthOpenAmount);
+                scale.y = Mathf.Lerp(0.35f, 1f, Mathf.Clamp01(openness));
                 mouthOpen.transform.localScale = scale;
             }
         }

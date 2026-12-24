@@ -4,7 +4,7 @@ const boneState={mode:'layers',rig:null,selected:'head',pose:{},poseUndo:[],pose
 const coreBones=new Set(['hips','spine','chest','neck','head','shoulder_l','arm_l','hand_l','shoulder_r','arm_r','hand_r','leg_l','knee_l','foot_l','leg_r','knee_r','foot_r']);
 const boneLabels={hips:'골반',spine:'허리',chest:'가슴',neck:'목',head:'머리',shoulder_l:'왼쪽 어깨',arm_l:'왼쪽 팔꿈치',hand_l:'왼쪽 손목',shoulder_r:'오른쪽 어깨',arm_r:'오른쪽 팔꿈치',hand_r:'오른쪽 손목',leg_l:'왼쪽 허벅지',knee_l:'왼쪽 무릎',foot_l:'왼쪽 발목',leg_r:'오른쪽 허벅지',knee_r:'오른쪽 무릎',foot_r:'오른쪽 발목'};
 const cloneRig=value=>JSON.parse(JSON.stringify(value));
-function boneLabel(name){if(boneLabels[name])return boneLabels[name];const hair=parts.find(p=>name==='hair_'+p.id||name==='hair_tip_'+p.id);if(hair){const title={'front hair':'앞머리','back hair':'뒷머리'}[hair.name]||hair.name;return title+(name.startsWith('hair_tip_')?' 끝':' 뿌리')}const match=name.match(/^control_(\d+)(_tip)?$/);return match?`조작점 ${match[1]} ${match[2]?'끝':'뿌리'}`:name}
+function boneLabel(name){if(boneLabels[name])return boneLabels[name];const hair=parts.find(p=>name==='hair_'+p.id||name==='hair_tip_'+p.id);if(hair){const title={'front hair':'앞머리','back hair':'뒷머리',tail:'꼬리'}[hair.name]||hair.name;return title+(name.startsWith('hair_tip_')?' 끝':' 뿌리')}const match=name.match(/^control_(\d+)(_tip)?$/);return match?`조작점 ${match[1]} ${match[2]?'끝':'뿌리'}`:name}
 function selectBonePart(part){select(part)}
 function rigConfig(){return{schemaVersion:1,bones:cloneRig(boneState.rig.bones),bindings:cloneRig(boneState.rig.bindings),mesh:{columns:9,rows:9,maxInfluences:2}}}
 const boneBar=document.createElement('div');boneBar.className='toolbar';boneBar.setAttribute('aria-label','편집 모드');

@@ -250,28 +250,84 @@ namespace SpriteLab.RiggingV2.Editor
         private const string HairBonePrefix = "hair_";
         private const float HairRootRatio = 0.2f; // 파츠 높이 중 이 지점(위에서부터)을 머리카락 뿌리로 본다
 
-        private static bool IsHair(LayerRecord record) => (record.id ?? string.Empty).ToLowerInvariant().Contains("hair");
+        // 꼬리도 머리카락처럼 흔든다. 뿌리는 머리 대신 엉덩이 뼈에 붙는다.
+        // "tail", "tail_1", "fox tail"은 꼬리, "eyelash_detail"은 아니다 (단어 단위로 본다)
+        private static bool IsTail(LayerRecord record) =>
+            (record.id ?? string.Empty).ToLowerInvariant().Split('_', ' ', '-').Contains("tail");
+        // swing_* (뼈를 직접 적은 꼬리 같은 소품)과 flutter_* (나비)는 머리카락 규칙에서 뺀다
+        private static bool IsHair(LayerRecord record)
+        {
+            var id = (record.id ?? string.Empty).ToLowerInvariant();
+            if (id.StartsWith("swing_") || id.StartsWith("flutter_")) return false;
+            return id.Contains("hair") || IsTail(record);
+        }
 
         private static void AddHairBones(Manifest manifest, RigData rig)
         {
-            if (rig.bones.Any(bone => bone.name.StartsWith(HairBonePrefix)) || rig.bones.All(bone => bone.name != "head")) return;
-            var extra = manifest.parts.Where(IsHair).Select(part => new BoneRecord
-            {
-                name = HairBonePrefix + part.id,
-                parent = "head",
-                x = part.left + part.width * 0.5f,
-                y = part.top + part.height * HairRootRatio,
-                length = Mathf.Max(1f, part.height * (1f - HairRootRatio)),
-            }).ToArray();
+            if (rig.bones.All(bone => bone.name != "head")) return;
+            // 웹 본 편집기가 스킨까지 정한 패키지는 뼈가 이미 완성돼 있다
+            if (rig.layerMeshes != null && rig.layerMeshes.Length > 0) return;
+            // rig-v2.json에 직접 적은 흔들림 뼈(hair_<id>)는 그대로 두고, 없는 파츠만 자동으로 만든다
+            // 뿌리 뼈와, 그 자식인 끝 뼈 두 마디 사슬: 끝 뼈가 뿌리 뼈보다 늦게·더 휘어 흔들린다.
+            // rig-v2.json에 뿌리 뼈만 직접 적어 둔 파츠(예: 꼬리)도 끝 뼈는 자동으로 붙인다
+            var extra = manifest.parts.Where(IsHair)
+                .SelectMany(part =>
+                {
+                    var rootY = part.top + part.height * HairRootRatio;
+                    var midY = rootY + (part.top + part.height - rootY) * HairTipRatio;
+                    var x = part.left + part.width * 0.5f;
+                    var list = new List<BoneRecord>();
+                    if (rig.bones.All(bone => bone.name != HairBonePrefix + part.id))
+                        list.Add(new BoneRecord
+                        {
+                            name = HairBonePrefix + part.id,
+                            parent = IsTail(part) && rig.bones.Any(bone => bone.name == "hips") ? "hips" : "head",
+                            x = x, y = rootY, length = Mathf.Max(1f, midY - rootY),
+                        });
+                    if (HairTipIndex(rig, part.id) < 0)
+                        list.Add(new BoneRecord
+                        {
+                            name = HairBonePrefix + part.id + HairTipSuffix,
+                            parent = HairBonePrefix + part.id,
+                            x = x, y = midY, length = Mathf.Max(1f, part.top + part.height - midY),
+                        });
+                    return list;
+                }).ToArray();
             rig.bones = rig.bones.Concat(extra).ToArray();
         }
+
+        // 끝 뼈 이름은 두 가지다: 이 임포터가 만드는 hair_<id>_tip, 웹 본 편집기가 만드는 hair_tip_<id>
+        private static int HairTipIndex(RigData rig, string id) => Array.FindIndex(rig.bones, bone =>
+            bone.name == HairBonePrefix + id + HairTipSuffix || bone.name == HairBonePrefix + "tip_" + id);
+
+        private const string HairTipSuffix = "_tip";
+        private const float HairTipRatio = 0.5f; // 뿌리에서 끝까지 중 이 지점부터 끝 뼈를 따른다
 
         private static BoneWeight WeightFor(Part part, RigData rig, float x, float y)
         {
             if (IsHair(part))
             {
                 var hairIndex = Array.FindIndex(rig.bones, bone => bone.name == HairBonePrefix + part.id);
-                var headIndex = Array.FindIndex(rig.bones, bone => bone.name == "head");
+                var rootName = hairIndex >= 0 && !string.IsNullOrEmpty(rig.bones[hairIndex].parent) ? rig.bones[hairIndex].parent : "head";
+                var headIndex = Array.FindIndex(rig.bones, bone => bone.name == rootName);
+                var tipIndex = HairTipIndex(rig, part.id);
+                if (hairIndex >= 0 && headIndex >= 0 && tipIndex >= 0)
+                {
+                    // 머리 → 뿌리 뼈 → 끝 뼈로 이어지게: 앞 절반은 머리↔뿌리, 뒤 절반은 뿌리↔끝
+                    var root = part.top + part.height * HairRootRatio;
+                    var t = Mathf.Clamp01((y - root) / Mathf.Max(1f, part.top + part.height - root));
+                    if (t < HairTipRatio)
+                    {
+                        var u = t / HairTipRatio; u = u * u * (3f - 2f * u);
+                        return u >= 0.5f
+                            ? new BoneWeight { boneIndex0 = hairIndex, weight0 = u, boneIndex1 = headIndex, weight1 = 1f - u }
+                            : new BoneWeight { boneIndex0 = headIndex, weight0 = 1f - u, boneIndex1 = hairIndex, weight1 = u };
+                    }
+                    var v = (t - HairTipRatio) / (1f - HairTipRatio); v = v * v * (3f - 2f * v);
+                    return v >= 0.5f
+                        ? new BoneWeight { boneIndex0 = tipIndex, weight0 = v, boneIndex1 = hairIndex, weight1 = 1f - v }
+                        : new BoneWeight { boneIndex0 = hairIndex, weight0 = 1f - v, boneIndex1 = tipIndex, weight1 = v };
+                }
                 if (hairIndex >= 0 && headIndex >= 0)
                 {
                     var root = part.top + part.height * HairRootRatio;
@@ -280,6 +336,46 @@ namespace SpriteLab.RiggingV2.Editor
                     return t >= 0.5f
                         ? new BoneWeight { boneIndex0 = hairIndex, weight0 = t, boneIndex1 = headIndex, weight1 = 1f - t }
                         : new BoneWeight { boneIndex0 = headIndex, weight0 = 1f - t, boneIndex1 = hairIndex, weight1 = t };
+                }
+            }
+
+            // 꼬아 올린 다리: 점 거리로 섞으면 정강이가 허벅지·엉덩이 뼈에 반쯤 묶여 덜 흔들린다.
+            // 허벅지 선분(thigh_front→shin_swing)과 정강이 선분(shin_swing→foot_front) 중 가까운 쪽을 따르고 무릎 근처만 섞는다
+            if (part.id == "leg_front")
+            {
+                var thigh = Array.FindIndex(rig.bones, bone => bone.name == "thigh_front");
+                var shin = Array.FindIndex(rig.bones, bone => bone.name == "shin_swing");
+                var foot = Array.FindIndex(rig.bones, bone => bone.name == "foot_front");
+                if (thigh >= 0 && shin >= 0 && foot >= 0)
+                {
+                    var p = new Vector2(x, y);
+                    var a = new Vector2(rig.bones[thigh].x, rig.bones[thigh].y);
+                    var k = new Vector2(rig.bones[shin].x, rig.bones[shin].y);
+                    var f = new Vector2(rig.bones[foot].x, rig.bones[foot].y);
+                    var w = Mathf.Clamp01((SegmentDistance(p, a, k) - SegmentDistance(p, k, f)) / 160f + 0.5f);
+                    w = w * w * (3f - 2f * w);
+                    return w >= 0.5f
+                        ? new BoneWeight { boneIndex0 = shin, weight0 = w, boneIndex1 = thigh, weight1 = 1f - w }
+                        : new BoneWeight { boneIndex0 = thigh, weight0 = 1f - w, boneIndex1 = shin, weight1 = w };
+                }
+            }
+
+            // 꼬리 같은 소품(swing_<이름>): 뿌리 뼈 <id>는 붙은 자리, 끝 뼈 <id>_tip은 중간쯤.
+            // 뿌리에서 멀어질수록 뿌리 뼈 → 끝 뼈를 따른다 (휘어 있는 꼬리라 높이 대신 뿌리로부터의 거리로 잰다)
+            if (part.id.StartsWith("swing_"))
+            {
+                var root = Array.FindIndex(rig.bones, bone => bone.name == part.id);
+                var tip = Array.FindIndex(rig.bones, bone => bone.name == part.id + "_tip");
+                if (root >= 0 && tip >= 0)
+                {
+                    var r = new Vector2(rig.bones[root].x, rig.bones[root].y);
+                    var m = new Vector2(rig.bones[tip].x, rig.bones[tip].y);
+                    var reach = Vector2.Distance(r, m) + rig.bones[tip].length;
+                    var s = Mathf.Clamp01(Vector2.Distance(new Vector2(x, y), r) / Mathf.Max(1f, reach));
+                    s = s * s * (3f - 2f * s);
+                    return s >= 0.5f
+                        ? new BoneWeight { boneIndex0 = tip, weight0 = s, boneIndex1 = root, weight1 = 1f - s }
+                        : new BoneWeight { boneIndex0 = root, weight0 = 1f - s, boneIndex1 = tip, weight1 = s };
                 }
             }
 
@@ -304,11 +400,24 @@ namespace SpriteLab.RiggingV2.Editor
         private static HashSet<string> InfluenceNames(Part part, RigData rig)
         {
             var id = (part.id ?? string.Empty).ToLowerInvariant();
-            if (id.Contains("eye") || id.Contains("iride") || id.Contains("lash") || id.Contains("brow") || id.Contains("nose") || id.Contains("mouth") || id == "face")
+            bool Has(string bone) => rig.bones.Any(b => b.name == bone);
+            // 움직이지 않는 소품(소파, 바닥의 동물, 떠 있는 나비 등): 움직이지 않는 엉덩이 뼈에만 붙인다
+            if (id.StartsWith("prop_")) return Names("hips");
+            // 떠 있는 나비(flutter_*): 같은 이름의 뼈 하나에 통째로 붙어 떠돌고 날갯짓한다
+            if (id.StartsWith("flutter_") && Has(id)) return Names(id);
+            // 따로 움직이는 동물 귀 (ear_l / ear_r 뼈가 있을 때): 귀 뿌리를 축으로 통째로 돈다
+            if ((id == "ear_l" || id == "ear_r") && Has(id)) return Names(id);
+            // 가슴: 위쪽 가장자리는 chest, 아래로 갈수록 출렁이는 bust 뼈를 따른다
+            if (id.Contains("bust") && Has("bust")) return Names("bust", "chest");
+            // 꼬아 올린 다리 (foot_front가 없을 때의 대체): 허벅지는 고정, 정강이는 shin_swing 뼈를 따라 흔들린다
+            if (id == "leg_front" && Has("shin_swing")) return Names("hips", "thigh_front", "shin_swing");
+            if (id.Contains("eye") || id.Contains("iride") || id.Contains("lash") || id.Contains("brow") || id.Contains("nose") || id.Contains("mouth") || id == "face" || id == "head" || id.StartsWith("ears"))
                 return Names("head");
             if (id.Contains("hair") || id.Contains("headwear") || id == "ears")
                 return Names("head", "neck", "chest");
             if (id.Contains("neck")) return Names("neck", "chest");
+            // 긴 코트(coat, coat_back): 몸통을 따르고, 아랫단은 엉덩이 뼈를 따라 체중 이동에 살짝 흔들린다 (머리·손은 따르지 않음)
+            if (id.StartsWith("coat")) return Names("hips", "spine", "chest", "neck", "shoulder_l", "shoulder_r");
             if (id.Contains("hand") || id.Contains("arm"))
             {
                 var side = part.left + part.width * 0.5f < rig.bones[0].x ? "l" : "r";
@@ -324,6 +433,13 @@ namespace SpriteLab.RiggingV2.Editor
 
         private static HashSet<string> Names(params string[] values) => new HashSet<string>(values);
 
+        private static float SegmentDistance(Vector2 p, Vector2 a, Vector2 b)
+        {
+            var ab = b - a;
+            var t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(0.0001f, ab.sqrMagnitude));
+            return Vector2.Distance(p, a + ab * t);
+        }
+
         private static string BuildPrefab(string assetRoot, Manifest manifest, RigData rig)
         {
             var root = new GameObject("RiggingV2Avatar");
@@ -334,6 +450,7 @@ namespace SpriteLab.RiggingV2.Editor
             var v2Controller = root.AddComponent<RiggingV2Avatar>();
             var eyesOpen = new List<SpriteRenderer>();
             var eyesClosed = new List<SpriteRenderer>();
+            var eyesSmile = new List<SpriteRenderer>();
             var hair = new List<Transform>();
             var equipment = new List<Transform>();
             var cloth = new List<Transform>();
@@ -354,6 +471,8 @@ namespace SpriteLab.RiggingV2.Editor
                     // 흔들림은 SpriteSkin이 따르는 머리카락 뼈에 건다 (없으면 예전처럼 렌더러)
                     var hairBone = FindBoneOrNull(rig, bones, HairBonePrefix + part.id);
                     hair.Add(hairBone ? hairBone : renderer.transform);
+                    var tipIndex = HairTipIndex(rig, part.id);
+                    if (tipIndex >= 0) hair.Add(bones[tipIndex]);
                 }
                 if (part.id.Contains("object")) equipment.Add(renderer.transform);
                 if (part.id.Contains("bottom") || part.id.Contains("skirt")) cloth.Add(renderer.transform);
@@ -369,10 +488,11 @@ namespace SpriteLab.RiggingV2.Editor
                 renderer.transform.SetParent(head, true);
                 if (expression.id == "eye_open_original") eyesOpen.Add(renderer);
                 if (expression.id.StartsWith("eye_close")) eyesClosed.Add(renderer);
+                if (expression.id.StartsWith("eye_smile")) eyesSmile.Add(renderer);
                 if (expression.id == "mouth_open") mouthOpen = renderer;
                 if (expression.id == "mouth_close") mouthClosed = renderer;
             }
-            controller.Configure(eyesOpen.ToArray(), eyesClosed.ToArray(), mouthOpen, mouthClosed, hair.ToArray(), equipment.ToArray(), cloth.ToArray());
+            controller.Configure(eyesOpen.ToArray(), eyesClosed.ToArray(), mouthOpen, mouthClosed, hair.ToArray(), equipment.ToArray(), cloth.ToArray(), eyesSmile: eyesSmile.ToArray());
             v2Controller.Configure(FindBone(rig, bones, "hips"), FindBone(rig, bones, "spine"), FindBone(rig, bones, "chest"), FindBone(rig, bones, "neck"), head,
                 FindBoneOrNull(rig, bones, "skirt_c"), FindBoneOrNull(rig, bones, "skirt_l"), FindBoneOrNull(rig, bones, "skirt_r"),
                 FindBoneOrNull(rig, bones, "leg_l"), FindBoneOrNull(rig, bones, "leg_r"));

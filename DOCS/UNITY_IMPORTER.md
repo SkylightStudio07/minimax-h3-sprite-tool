@@ -7,9 +7,9 @@ Sprite Lab의 V2 스켈레톤 결과를 Unity 2022.3 LTS 프로젝트로 가져�
 1. 로그인한 뒤 결과 갤러리에서 **Unity 임포터 받기**를 누릅니다.
 2. ZIP을 풀고 `com.skylight.sprite-lab` 폴더 전체를 Unity 프로젝트의 `Packages` 폴더에 복사합니다.
 3. Unity Package Manager에서 `2D Animation` 9.x가 설치되고 컴파일이 끝날 때까지 기다립니다.
-4. 패키지 컴파일이 끝나면 현재 프로젝트가 원클릭 대상으로 자동 등록됩니다.
+4. 원클릭 링크를 쓰려면 그 프로젝트에서 **Tools > Sprite Lab > One-click Link > Enable for this project**를 한 번 실행합니다. 0.6.0부터는 자동으로 등록하지 않습니다.
 
-한 PC에서 대상 프로젝트를 바꾸려면 새 프로젝트를 열거나 그 프로젝트에서 **Tools > Sprite Lab > One-click Link > Enable for this project**를 실행합니다. 여러 Unity 프로젝트가 열려 있어도 마지막으로 등록한 프로젝트만 요청을 받습니다.
+한 PC에서 대상 프로젝트를 바꾸려면 새 대상 프로젝트에서 같은 메뉴를 실행합니다. 여러 Unity 프로젝트가 열려 있어도 마지막으로 등록한 프로젝트만 요청을 받습니다.
 
 ## 사용
 
@@ -68,7 +68,7 @@ Play 모드에서 값을 바꾸면 숨겨진 실제 아바타 인스턴스에 �
 - 다운로드 주소는 5분 뒤 만료되며 현재 V2 버전이 바뀌면 즉시 무효가 됩니다.
 - Unity는 HTTPS 서버 또는 이 PC의 localhost 주소만 허용합니다.
 - 웹 로그인 쿠키나 API 키는 Unity로 전달하지 않습니다.
-- 버튼에 반응이 없으면 임포터 폴더 위치와 Unity 컴파일 오류를 확인한 뒤 필요할 때만 Enable을 다시 실행합니다.
+- 버튼에 반응이 없으면 그 프로젝트에서 Enable을 실행했는지, 임포터 폴더 위치가 맞는지, Unity 컴파일 오류가 없는지 확인합니다.
 - Windows 연결을 지우려면 **Tools > Sprite Lab > One-click Link > Disable**을 실행합니다.
 - 자동 연결 없이도 기존 **Tools > Sprite Lab > Import Rigging V2 ZIP** 메뉴로 ZIP을 직접 가져올 수 있습니다.
 - 프록시가 외부 호스트를 바꾸는 구성이라면 `.env`에 `SPRITE_PUBLIC_ORIGIN=https://공개호스트:포트`를 지정합니다. 일반 HTTPS 실행 배치는 자동으로 HTTPS 링크를 만듭니다.
