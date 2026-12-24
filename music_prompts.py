@@ -103,17 +103,17 @@ def _finish_style(prompt: str, vocal_mode: str) -> str:
     return prompt[:2000]
 
 
-def _vertex_post(url: str, payload: dict):
+def _vertex_post(url: str, payload: dict, timeout: int = 60):
     try:
         import google.auth
         from google.auth.transport.requests import AuthorizedSession
     except ImportError as error:
         raise ValueError("Vertex AI 사용에는 google-auth 패키지가 필요합니다.") from error
     credentials, _ = google.auth.default(scopes=[VERTEX_SCOPE])
-    return AuthorizedSession(credentials).post(url, json=payload, timeout=60)
+    return AuthorizedSession(credentials).post(url, json=payload, timeout=timeout)
 
 
-def _gemini_post(payload: dict, model: str | None = None):
+def _gemini_post(payload: dict, model: str | None = None, *, timeout: int = 60, location: str | None = None):
     model = model or MODEL
     provider = _provider()
     if provider == "api-key":
@@ -122,19 +122,19 @@ def _gemini_post(payload: dict, model: str | None = None):
             raise ValueError("서버에 GEMINI_API_KEY가 설정되지 않았습니다.")
         return requests.post(
             f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-            params={"key": key}, json=payload, timeout=60,
+            params={"key": key}, json=payload, timeout=timeout,
         )
     if provider == "vertex":
         project = os.environ.get("GEMINI_VERTEX_PROJECT") or os.environ.get("GOOGLE_CLOUD_PROJECT")
         if not project:
             raise ValueError("Vertex AI 프로젝트가 설정되지 않았습니다.")
-        location = os.environ.get("GEMINI_VERTEX_LOCATION", "us-central1").strip()
+        location = location or os.environ.get("GEMINI_VERTEX_LOCATION", "us-central1").strip()
         host = "aiplatform.googleapis.com" if location == "global" else f"{location}-aiplatform.googleapis.com"
         url = (
             f"https://{host}/v1/projects/{project}/locations/{location}/"
             f"publishers/google/models/{model}:generateContent"
         )
-        return _vertex_post(url, payload)
+        return _vertex_post(url, payload, timeout)
     if provider == "none":
         raise ValueError("Gemini API 키 또는 Vertex AI 프로젝트를 설정하세요.")
     raise ValueError("GEMINI_PROVIDER는 auto, api-key, vertex 중 하나여야 합니다.")

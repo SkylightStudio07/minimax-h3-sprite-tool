@@ -533,7 +533,7 @@ function renderRigDetail(j,main,side){
   if(j.package)exportsSection.append(detailRow('Unity V1 · 파츠','SpriteRenderer 프리팹 · 깜박임·입·머리카락 idle',linkButton('저장',j.package,{download:true,iconName:'download'})));
   const v2Desc=(j.rigV2BoneCount?j.rigV2BoneCount+'개 ':'')+'본·메시·자동 웨이트 초안. Unity에서 본 위치와 웨이트를 검수하세요.';
   if(j.packageV2){
-    exportsSection.append(detailRow('Unity V2 · 본·메시',v2Desc,linkButton('저장',j.packageV2,{download:true,iconName:'download'}),editable&&(()=>{const b=actionButton('Unity에서 열기','ui-btn ui-btn--sm','unity');b.onclick=()=>{ResultActions.openUnity(j).catch(error=>toast(error.message,{tone:'danger'}))};return b})()));
+    exportsSection.append(detailRow('Unity V2 · 본·메시',v2Desc,linkButton('움직여 보기','rig-viewer/index.html?lang=ko&zip='+encodeURIComponent(hrefOf(j.packageV2)),{newTab:true}),linkButton('저장',j.packageV2,{download:true,iconName:'download'}),editable&&(()=>{const b=actionButton('Unity에서 열기','ui-btn ui-btn--sm','unity');b.onclick=()=>{ResultActions.openUnity(j).catch(error=>toast(error.message,{tone:'danger'}))};return b})()));
   }else if(editable){
     const build=actionButton('생성','ui-btn ui-btn--sm');
     build.onclick=()=>withBusy(build,async()=>{await ResultActions.buildV2(j);openJob(j.id)});

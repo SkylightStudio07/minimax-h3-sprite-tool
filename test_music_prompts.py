@@ -125,8 +125,8 @@ class MusicPromptTests(unittest.TestCase):
                         headers=HEADERS)
             page = client.get('/music')
             self.assertEqual(page.status_code, 200)
-            self.assertIn('Gemini 기획서 분석', page.text)
-            self.assertIn('한국어 → 영어 프롬프트로 다듬기', page.text)
+            self.assertIn('기획서로 정하기', page.text)
+            self.assertIn('한국어 초안을 영어로 다듬기', page.text)
             page.close()
             with patch.object(music_prompts, 'refine_direct_prompt',
                               return_value='instrumental rainy town, no vocals') as refine:
